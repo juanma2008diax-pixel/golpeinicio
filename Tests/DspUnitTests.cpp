@@ -17,14 +17,14 @@
 #include <string>
 #include <vector>
 
-// Global allocation hook solely inside unit test binary to prove zero allocations in processBlock
-static std::atomic<bool> gTrackAllocs { false };
-static std::atomic<size_t> gAllocCount { 0 };
+// Thread-local allocation hook solely inside unit test binary to prove zero allocations on the audio thread
+thread_local bool gTrackAllocs = false;
+thread_local size_t gAllocCount = 0;
 
 void* operator new(std::size_t size)
 {
-    if (gTrackAllocs.load(std::memory_order_relaxed))
-        gAllocCount.fetch_add(1, std::memory_order_relaxed);
+    if (gTrackAllocs)
+        ++gAllocCount;
     if (void* p = std::malloc(size == 0 ? 1 : size))
         return p;
     throw std::bad_alloc();
@@ -604,8 +604,8 @@ void testProcessorAutomationStateAndRealtimeSafety()
     // Warm-up block
     proc.processBlock(buf, midi);
 
-    gAllocCount.store(0, std::memory_order_relaxed);
-    gTrackAllocs.store(true, std::memory_order_relaxed);
+    gAllocCount = 0;
+    gTrackAllocs = true;
 
     const auto t0 = std::chrono::steady_clock::now();
     constexpr int kBlocks = 500; // ~2.67 seconds of audio at 48k/256
@@ -615,9 +615,9 @@ void testProcessorAutomationStateAndRealtimeSafety()
         proc.processBlock(buf, midi);
     }
     const auto t1 = std::chrono::steady_clock::now();
-    gTrackAllocs.store(false, std::memory_order_relaxed);
+    gTrackAllocs = false;
 
-    const size_t rtAllocs = gAllocCount.load(std::memory_order_relaxed);
+    const size_t rtAllocs = gAllocCount;
     check(rtAllocs == 0, "Zero heap allocations during processBlock", "allocs=" + std::to_string(rtAllocs));
 
     const double elapsedMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
