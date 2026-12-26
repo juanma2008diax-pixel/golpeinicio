@@ -1,0 +1,30 @@
+# Build directories
+build/
+build-*/
+out/
+CMakeUserPresets.json
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
+*.user
+*.suo
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Compiled plugin artifacts (keep CI/release artifacts outside git)
+*.vst3
+*.dll
+*.so
+*.exe
+*.dylib
+
+# Temporary test outputs
+TestOutput/
+*.png
+!docs/*.png

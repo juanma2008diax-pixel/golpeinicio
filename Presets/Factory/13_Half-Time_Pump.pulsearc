@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Half-Time Pump",
+  "category": "Rhythmic",
+  "author": "AetherDSP",
+  "description": "Wide 1/2-note pulse for dubstep, downtempo, and cinematic drops",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 0.939999997615814,
+    "attack": 2.5,
+    "release": 22.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 1,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": -0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.200000002980232,
+      "y": 0.100000001490116,
+      "tension": 0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 0.550000011920929,
+      "y": 0.949999988079071,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.879999995231628,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": -0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.200000002980232,
+      "y": 0.100000001490116,
+      "tension": 0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 0.550000011920929,
+      "y": 0.949999988079071,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.879999995231628,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

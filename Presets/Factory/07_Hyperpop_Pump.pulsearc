@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Hyperpop Pump",
+  "category": "Experimental",
+  "author": "AetherDSP",
+  "description": "Ultra-fast elastic eighth-note swell for bright supersaws",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 1.0,
+    "attack": 0.400000005960464,
+    "release": 4.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 5,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": -0.649999976158142,
+      "mode": 1
+    },
+    {
+      "x": 0.419999986886978,
+      "y": 0.180000007152557,
+      "tension": 0.649999976158142,
+      "mode": 0
+    },
+    {
+      "x": 0.720000028610229,
+      "y": 1.0,
+      "tension": 0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 0.920000016689301,
+      "tension": -0.600000023841858,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": -0.649999976158142,
+      "mode": 1
+    },
+    {
+      "x": 0.419999986886978,
+      "y": 0.180000007152557,
+      "tension": 0.649999976158142,
+      "mode": 0
+    },
+    {
+      "x": 0.720000028610229,
+      "y": 1.0,
+      "tension": 0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 0.920000016689301,
+      "tension": -0.600000023841858,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ]
+}

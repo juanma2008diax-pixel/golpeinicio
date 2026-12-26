@@ -1,0 +1,130 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Trap Bounce",
+  "category": "Urban / Bass",
+  "author": "AetherDSP",
+  "description": "Syncopated eighth-note groove for 808s and dark melodies",
+  "isFactory": true,
+  "parameters": {
+    "mix": 0.899999976158142,
+    "depth": 0.850000023841858,
+    "attack": 1.799999952316284,
+    "release": 12.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 1,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.050000000745058,
+      "tension": -0.25,
+      "mode": 0
+    },
+    {
+      "x": 0.180000007152557,
+      "y": 0.949999988079071,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.349999994039536,
+      "y": 0.980000019073486,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.379999995231628,
+      "y": 0.119999997317791,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.550000011920929,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.75,
+      "y": 0.400000005960464,
+      "tension": 0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.050000000745058,
+      "tension": -0.25,
+      "mode": 0
+    },
+    {
+      "x": 0.180000007152557,
+      "y": 0.949999988079071,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.349999994039536,
+      "y": 0.980000019073486,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.379999995231628,
+      "y": 0.119999997317791,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.550000011920929,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.75,
+      "y": 0.400000005960464,
+      "tension": 0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

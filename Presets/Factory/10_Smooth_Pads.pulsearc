@@ -1,0 +1,70 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Smooth Pads",
+  "category": "Subtle / Mix",
+  "author": "AetherDSP",
+  "description": "Silky sinusoidal breathing motion for ambient pads and strings",
+  "isFactory": true,
+  "parameters": {
+    "mix": 0.850000023841858,
+    "depth": 0.720000028610229,
+    "attack": 8.0,
+    "release": 35.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 1,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.200000002980232,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.5,
+      "y": 1.0,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.200000002980232,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.200000002980232,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.5,
+      "y": 1.0,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.200000002980232,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

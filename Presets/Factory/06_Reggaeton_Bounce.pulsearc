@@ -1,0 +1,130 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Reggaeton Bounce",
+  "category": "Urban / Bass",
+  "author": "AetherDSP",
+  "description": "Dembow-aligned pocket duck accentuating the snare bounce",
+  "isFactory": true,
+  "parameters": {
+    "mix": 0.920000016689301,
+    "depth": 0.879999995231628,
+    "attack": 1.5,
+    "release": 11.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 1,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.280000001192093,
+      "mode": 0
+    },
+    {
+      "x": 0.159999996423721,
+      "y": 0.879999995231628,
+      "tension": 0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.340000003576279,
+      "y": 1.0,
+      "tension": -0.200000002980232,
+      "mode": 1
+    },
+    {
+      "x": 0.375,
+      "y": 0.25,
+      "tension": 0.25,
+      "mode": 0
+    },
+    {
+      "x": 0.5,
+      "y": 0.050000000745058,
+      "tension": 0.280000001192093,
+      "mode": 0
+    },
+    {
+      "x": 0.680000007152557,
+      "y": 0.959999978542328,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.860000014305115,
+      "y": 0.449999988079071,
+      "tension": 0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.280000001192093,
+      "mode": 0
+    },
+    {
+      "x": 0.159999996423721,
+      "y": 0.879999995231628,
+      "tension": 0.150000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.340000003576279,
+      "y": 1.0,
+      "tension": -0.200000002980232,
+      "mode": 1
+    },
+    {
+      "x": 0.375,
+      "y": 0.25,
+      "tension": 0.25,
+      "mode": 0
+    },
+    {
+      "x": 0.5,
+      "y": 0.050000000745058,
+      "tension": 0.280000001192093,
+      "mode": 0
+    },
+    {
+      "x": 0.680000007152557,
+      "y": 0.959999978542328,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.860000014305115,
+      "y": 0.449999988079071,
+      "tension": 0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

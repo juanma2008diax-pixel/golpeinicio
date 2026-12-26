@@ -1,0 +1,82 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Quarter Note Pump",
+  "category": "EDM / House",
+  "author": "AetherDSP",
+  "description": "Linear triangular pumping envelope on every beat",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 1.0,
+    "attack": 1.0,
+    "release": 7.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 3,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.5,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.959999978542328,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.5,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 0.959999978542328,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ]
+}

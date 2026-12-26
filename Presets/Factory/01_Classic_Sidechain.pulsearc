@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Classic Sidechain",
+  "category": "EDM / House",
+  "author": "AetherDSP",
+  "description": "Clean, punchy quarter-note house duck with balanced recovery",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 0.920000016689301,
+    "attack": 1.5,
+    "release": 10.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 3,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.300000011920929,
+      "mode": 0
+    },
+    {
+      "x": 0.140000000596046,
+      "y": 0.119999997317791,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.439999997615814,
+      "y": 0.860000014305115,
+      "tension": 0.119999997317791,
+      "mode": 0
+    },
+    {
+      "x": 0.720000028610229,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.300000011920929,
+      "mode": 0
+    },
+    {
+      "x": 0.140000000596046,
+      "y": 0.119999997317791,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.439999997615814,
+      "y": 0.860000014305115,
+      "tension": 0.119999997317791,
+      "mode": 0
+    },
+    {
+      "x": 0.720000028610229,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

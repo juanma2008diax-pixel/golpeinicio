@@ -1,0 +1,114 @@
+name: Build PulseArc VST3
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-msvc:
+    name: Windows x64 (MSVC 2022)
+    runs-on: windows-2022
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE 8.0.18-security
+        id: cache-juce
+        uses: actions/cache@v4
+        with:
+          path: juce-8
+          key: juce-8.0.18-security
+
+      - name: Clone JUCE 8.0.18-security
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git juce-8
+
+      - name: Configure CMake (Visual Studio 2022 x64)
+        run: >
+          cmake -B build/win-x64
+          -G "Visual Studio 17 2022" -A x64
+          -DJUCE_SOURCE_DIR="${{ github.workspace }}/juce-8"
+          -DPULSEARC_BUILD_TESTS=ON
+
+      - name: Build Release (VST3, Standalone, Tests)
+        run: cmake --build build/win-x64 --config Release --parallel
+
+      - name: Run Automated DSP & Processor Tests
+        run: ctest --test-dir build/win-x64 -C Release --output-on-failure
+
+      - name: Validate Compiled Windows VST3 Binary
+        run: >
+          ./build/win-x64/PulseArcVst3HostTest_artefacts/Release/PulseArcVst3HostTest.exe
+          "./build/win-x64/PulseArc_artefacts/Release/VST3/PulseArc.vst3"
+
+      - name: Stage Distributable Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/PulseArc-Windows-x64 | Out-Null
+          Copy-Item -Recurse "build/win-x64/PulseArc_artefacts/Release/VST3/PulseArc.vst3" "dist/PulseArc-Windows-x64/"
+          Copy-Item "build/win-x64/PulseArc_artefacts/Release/Standalone/PulseArc.exe" "dist/PulseArc-Windows-x64/"
+          Copy-Item -Recurse "Presets" "dist/PulseArc-Windows-x64/"
+          Copy-Item "docs/INSTALL_FL_STUDIO.md" "dist/PulseArc-Windows-x64/"
+
+      - name: Upload Windows x64 VST3 & Standalone Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseArc-Windows-x64-VST3-Standalone
+          path: dist/PulseArc-Windows-x64
+          retention-days: 90
+
+  build-linux:
+    name: Linux x64 (GCC / Ninja)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install JUCE Linux Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libasound2-dev libjack-jackd2-dev ladspa-sdk \
+            libcurl4-openssl-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev \
+            libglu1-mesa-dev xvfb ninja-build pkg-config
+
+      - name: Cache JUCE 8.0.18-security
+        id: cache-juce
+        uses: actions/cache@v4
+        with:
+          path: juce-8
+          key: juce-8.0.18-security
+
+      - name: Clone JUCE 8.0.18-security
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git juce-8
+
+      - name: Configure CMake
+        run: >
+          cmake --preset linux-ninja-release
+          -DJUCE_SOURCE_DIR="${{ github.workspace }}/juce-8"
+
+      - name: Build Release
+        run: cmake --build --preset linux-ninja-release --parallel
+
+      - name: Run Automated DSP & Processor Tests
+        run: ctest --preset linux-ninja-release
+
+      - name: Validate Compiled Linux VST3 Binary
+        run: >
+          xvfb-run -a ./build/linux-release/PulseArcVst3HostTest_artefacts/Release/PulseArcVst3HostTest
+          ./build/linux-release/PulseArc_artefacts/Release/VST3/PulseArc.vst3
+
+      - name: Upload Linux x64 VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseArc-Linux-x64-VST3-Standalone
+          path: |
+            build/linux-release/PulseArc_artefacts/Release/VST3/PulseArc.vst3
+            build/linux-release/PulseArc_artefacts/Release/Standalone/PulseArc
+          retention-days: 30

@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Sub Bass Control",
+  "category": "Subtle / Mix",
+  "author": "AetherDSP",
+  "description": "Precision transient carve keeping sub energy rock solid",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 1.0,
+    "attack": 0.600000023841858,
+    "release": 5.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 3,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 2
+    },
+    {
+      "x": 0.100000001490116,
+      "y": 0.0,
+      "tension": 0.400000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.239999994635582,
+      "y": 0.980000019073486,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.970000028610229,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 2
+    },
+    {
+      "x": 0.100000001490116,
+      "y": 0.0,
+      "tension": 0.400000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.239999994635582,
+      "y": 0.980000019073486,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.970000028610229,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 1
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "tension": 0.0,
+      "mode": 1
+    }
+  ]
+}
