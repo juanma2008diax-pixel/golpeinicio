@@ -1,16 +1,16 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "Sub Bass Control",
+  "name": "Gentle Duck",
   "category": "Subtle / Mix",
   "author": "AetherDSP",
-  "description": "Precision transient carve keeping sub energy rock solid",
+  "description": "Atenuacion transparente para pegar kick y bajo sin bombeo agresivo",
   "isFactory": true,
   "parameters": {
-    "mix": 1.0,
-    "depth": 1.0,
-    "attack": 0.600000023841858,
-    "release": 5.0,
+    "mix": 0.779999971389771,
+    "depth": 0.600000023841858,
+    "attack": 3.5,
+    "release": 18.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
@@ -30,65 +30,65 @@
   "curveA": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": 0.0,
-      "mode": 2
-    },
-    {
-      "x": 0.100000001490116,
-      "y": 0.0,
-      "tension": 0.400000005960464,
+      "y": 0.340000003576279,
+      "tension": 0.050000000745058,
       "mode": 0
     },
     {
-      "x": 0.239999994635582,
-      "y": 0.980000019073486,
-      "tension": 0.0,
+      "x": 0.140000000596046,
+      "y": 0.319999992847443,
+      "tension": 0.140000000596046,
       "mode": 0
     },
     {
-      "x": 0.970000028610229,
+      "x": 0.5,
       "y": 1.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
+    },
+    {
+      "x": 0.930000007152557,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 0.0,
+      "y": 0.340000003576279,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ],
   "curveB": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": 0.0,
-      "mode": 2
-    },
-    {
-      "x": 0.100000001490116,
-      "y": 0.0,
-      "tension": 0.400000005960464,
+      "y": 0.340000003576279,
+      "tension": 0.050000000745058,
       "mode": 0
     },
     {
-      "x": 0.239999994635582,
-      "y": 0.980000019073486,
-      "tension": 0.0,
+      "x": 0.140000000596046,
+      "y": 0.319999992847443,
+      "tension": 0.140000000596046,
       "mode": 0
     },
     {
-      "x": 0.970000028610229,
+      "x": 0.5,
       "y": 1.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
+    },
+    {
+      "x": 0.930000007152557,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 0.0,
+      "y": 0.340000003576279,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ]
 }

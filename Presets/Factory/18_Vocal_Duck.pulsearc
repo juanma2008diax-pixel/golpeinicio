@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Vocal Duck",
+  "category": "Subtle / Mix",
+  "author": "AetherDSP",
+  "description": "Dip suave y rapido para sentar voces y leads sin perder presencia",
+  "isFactory": true,
+  "parameters": {
+    "mix": 0.620000004768372,
+    "depth": 0.5,
+    "attack": 3.0,
+    "release": 20.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 3,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.479999989271164,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.140000000596046,
+      "y": 0.699999988079071,
+      "tension": 0.180000007152557,
+      "mode": 0
+    },
+    {
+      "x": 0.400000005960464,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.930000007152557,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.479999989271164,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.479999989271164,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.140000000596046,
+      "y": 0.699999988079071,
+      "tension": 0.180000007152557,
+      "mode": 0
+    },
+    {
+      "x": 0.400000005960464,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.930000007152557,
+      "y": 1.0,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.479999989271164,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

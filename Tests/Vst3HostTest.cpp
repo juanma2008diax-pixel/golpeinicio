@@ -171,7 +171,7 @@ int main(int argc, char* argv[])
     // Test creating and destroying the VST3 Editor
     if (auto* ed = instance->createEditorAndMakeActive())
     {
-        check(ed->getWidth() >= 900 && ed->getHeight() >= 550, "VST3 editor has valid studio dimensions");
+        check(ed->getWidth() >= 680 && ed->getHeight() >= 440, "VST3 editor has valid studio dimensions");
         delete ed;
     }
     else

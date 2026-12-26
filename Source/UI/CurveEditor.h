@@ -35,6 +35,7 @@ public:
     void setShowWaveform(bool on) noexcept { showWaveform_ = on; repaint(); }
     void setGridSubdivisions(int subdiv) noexcept { gridSubdiv_ = std::max(2, subdiv); repaint(); }
     void setDrawMode(bool on) noexcept { drawMode_ = on; setMouseCursor(on ? juce::MouseCursor::CrosshairCursor : juce::MouseCursor::NormalCursor); repaint(); }
+    void setShowEndBadge(bool on) noexcept { showEndBadge_ = on; repaint(); }
 
     bool getDrawMode() const noexcept { return drawMode_; }
     int getSelectedPointIndex() const noexcept { return selectedPoint_; }
@@ -94,6 +95,7 @@ private:
     bool showWaveform_ = true;
     int gridSubdiv_ = 16;
     bool drawMode_ = false;
+    bool showEndBadge_ = false;
 
     enum class DragKind { None, Point, Tension, Freehand };
     DragKind dragKind_ = DragKind::None;

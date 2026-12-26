@@ -31,12 +31,188 @@ void drawMiniCurve(juce::Graphics& g, juce::Rectangle<float> bounds,
     fill.lineTo(inner.getRight(), inner.getBottom());
     fill.closeSubPath();
 
-    g.setColour(accent.withAlpha(highlighted ? 0.30f : 0.16f));
+    g.setColour(accent.withAlpha(highlighted ? 0.30f : 0.12f));
     g.fillPath(fill);
-    g.setColour(highlighted ? accent.brighter(0.3f) : accent.withAlpha(0.85f));
-    g.strokePath(line, juce::PathStrokeType(highlighted ? 1.7f : 1.3f,
+    g.setColour(highlighted ? accent.brighter(0.25f) : accent.withAlpha(0.85f));
+    g.strokePath(line, juce::PathStrokeType(highlighted ? 1.8f : 1.4f,
                                             juce::PathStrokeType::curved,
                                             juce::PathStrokeType::rounded));
+}
+
+//==============================================================================
+CurveThumbnailGrid::CurveThumbnailGrid(PulseArcAudioProcessor& proc)
+    : processor_(proc)
+{
+    setRepaintsOnMouseActivity(true);
+}
+
+int CurveThumbnailGrid::getNumBanks() const noexcept
+{
+    const int n = std::max(1, processor_.getPresetManager().getNumPresets());
+    return (n + kPerBank - 1) / kPerBank;
+}
+
+void CurveThumbnailGrid::setBank(int bankIndex)
+{
+    const int banks = std::max(1, getNumBanks());
+    bankIndex_ = std::clamp(bankIndex, 0, banks - 1);
+    repaint();
+}
+
+void CurveThumbnailGrid::nextBank()
+{
+    const int banks = std::max(1, getNumBanks());
+    bankIndex_ = (bankIndex_ + 1) % banks;
+    repaint();
+}
+
+void CurveThumbnailGrid::prevBank()
+{
+    const int banks = std::max(1, getNumBanks());
+    bankIndex_ = (bankIndex_ - 1 + banks) % banks;
+    repaint();
+}
+
+void CurveThumbnailGrid::refresh()
+{
+    const int banks = std::max(1, getNumBanks());
+    if (bankIndex_ >= banks)
+        bankIndex_ = banks - 1;
+    repaint();
+}
+
+juce::Rectangle<float> CurveThumbnailGrid::getSlotBounds(int slot) const noexcept
+{
+    const float gap = 5.0f;
+    const float w = (static_cast<float>(getWidth()) - gap * (kCols - 1)) / static_cast<float>(kCols);
+    const float h = (static_cast<float>(getHeight()) - gap * (kRows - 1)) / static_cast<float>(kRows);
+    const int col = slot % kCols;
+    const int row = slot / kCols;
+    return { col * (w + gap), row * (h + gap), w, h };
+}
+
+int CurveThumbnailGrid::hitTestSlot(juce::Point<int> p) const noexcept
+{
+    const auto fp = p.toFloat();
+    for (int s = 0; s < kPerBank; ++s)
+    {
+        if (getSlotBounds(s).contains(fp))
+            return s;
+    }
+    return -1;
+}
+
+void CurveThumbnailGrid::paint(juce::Graphics& g)
+{
+    const int total = processor_.getPresetManager().getNumPresets();
+    const int current = processor_.getCurrentPresetIndex();
+    const int baseIdx = bankIndex_ * kPerBank;
+
+    for (int s = 0; s < kPerBank; ++s)
+    {
+        const auto r = getSlotBounds(s);
+        const int globalIdx = baseIdx + s;
+        const bool exists = (globalIdx < total);
+        const bool isActive = exists && (globalIdx == current);
+        const bool isHover  = exists && (s == hoveredSlot_);
+
+        if (!exists)
+        {
+            g.setColour(Theme::bgCanvas.withAlpha(0.55f));
+            g.fillRoundedRectangle(r, 4.5f);
+            g.setColour(Theme::borderSubtle.withAlpha(0.45f));
+            g.drawRoundedRectangle(r.reduced(0.5f), 4.5f, 0.8f);
+            continue;
+        }
+
+        const auto& preset = processor_.getPresetManager().getPreset(globalIdx);
+
+        // Card fill & border
+        if (isActive)
+        {
+            g.setColour(Theme::yellow.withAlpha(0.18f));
+            g.fillRoundedRectangle(r.expanded(1.0f), 5.5f);
+            g.setColour(juce::Colour(0xFF282417));
+            g.fillRoundedRectangle(r, 4.5f);
+            g.setColour(Theme::yellow);
+            g.drawRoundedRectangle(r.reduced(0.6f), 4.5f, 1.8f);
+        }
+        else
+        {
+            g.setColour(isHover ? juce::Colour(0xFF2E3138) : juce::Colour(0xFF23252A));
+            g.fillRoundedRectangle(r, 4.5f);
+            g.setColour(isHover ? Theme::borderStrong.brighter(0.2f) : Theme::borderSubtle);
+            g.drawRoundedRectangle(r.reduced(0.5f), 4.5f, 0.9f);
+        }
+
+        // Miniature curve stroke: bright yellow when active, clean neutral gray otherwise
+        const auto inner = r.reduced(6.0f, 6.0f);
+        juce::Path line;
+        juce::Path fill;
+        fill.startNewSubPath(inner.getX(), inner.getBottom());
+
+        constexpr int steps = 40;
+        for (int i = 0; i <= steps; ++i)
+        {
+            const float t = static_cast<float>(i) / static_cast<float>(steps);
+            const float y = preset.curveA.evaluate(t);
+            const float px = inner.getX() + t * inner.getWidth();
+            const float py = inner.getBottom() - y * inner.getHeight();
+            if (i == 0) line.startNewSubPath(px, py);
+            else line.lineTo(px, py);
+            fill.lineTo(px, py);
+        }
+        fill.lineTo(inner.getRight(), inner.getBottom());
+        fill.closeSubPath();
+
+        if (isActive)
+        {
+            g.setColour(Theme::yellow.withAlpha(0.22f));
+            g.fillPath(fill);
+            g.setColour(Theme::yellow.withAlpha(0.30f));
+            g.strokePath(line, juce::PathStrokeType(3.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.setColour(Theme::yellowBright);
+            g.strokePath(line, juce::PathStrokeType(1.9f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
+        else
+        {
+            g.setColour(isHover ? juce::Colour(0xFFCBD0D9) : juce::Colour(0xFF9398A2));
+            g.strokePath(line, juce::PathStrokeType(1.65f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
+    }
+}
+
+void CurveThumbnailGrid::mouseDown(const juce::MouseEvent& e)
+{
+    const int slot = hitTestSlot(e.getPosition());
+    if (slot < 0) return;
+
+    const int globalIdx = bankIndex_ * kPerBank + slot;
+    if (globalIdx >= 0 && globalIdx < processor_.getPresetManager().getNumPresets())
+    {
+        if (onPresetSelected)
+            onPresetSelected(globalIdx);
+        repaint();
+    }
+}
+
+void CurveThumbnailGrid::mouseMove(const juce::MouseEvent& e)
+{
+    const int slot = hitTestSlot(e.getPosition());
+    if (slot != hoveredSlot_)
+    {
+        hoveredSlot_ = slot;
+        setMouseCursor(slot >= 0 && (bankIndex_ * kPerBank + slot) < processor_.getPresetManager().getNumPresets()
+                           ? juce::MouseCursor::PointingHandCursor
+                           : juce::MouseCursor::NormalCursor);
+        repaint();
+    }
+}
+
+void CurveThumbnailGrid::mouseExit(const juce::MouseEvent&)
+{
+    hoveredSlot_ = -1;
+    repaint();
 }
 
 //==============================================================================

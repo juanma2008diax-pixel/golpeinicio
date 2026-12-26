@@ -475,14 +475,15 @@ void testPresetsAndUndo()
     using namespace pulsearc::presets;
 
     const auto& factory = getFactoryPresets();
-    check(static_cast<int>(factory.size()) >= 20, "At least 20 factory presets exist", "count=" + std::to_string(factory.size()));
+    check(static_cast<int>(factory.size()) >= 24, "24 factory presets exist", "count=" + std::to_string(factory.size()));
 
     const std::vector<std::string> required = {
-        "Classic Sidechain", "Deep Pump", "Gentle Duck", "Hard Pump",
-        "Trap Bounce", "Reggaeton Bounce", "Hyperpop Pump", "EDM Sidechain",
-        "Vocal Duck", "Smooth Pads", "Fast Release", "Long Release",
-        "Half-Time Pump", "Quarter Note Pump", "Ghost Kick", "Sub Bass Control",
-        "Rhythmic Gate", "Creative Movement", "Reverse Pump", "Custom Curve"
+        "Nice & Tight", "Classic 4x4", "Free & Basic", "Sub Bass",
+        "Sharp Drop", "Deep Pump", "Gentle Duck", "Punch",
+        "Tight", "Pumping", "Steep", "Long Duck",
+        "Half-Time Pump", "Reverse", "Double Pump", "Reggaeton Bounce",
+        "Trap Bounce", "Vocal Duck", "Smooth Pads", "Fast Release",
+        "Long Release", "Ghost Kick", "Stereo Ping-Pong", "Mid Focus Duck"
     };
     for (const auto& name : required)
     {
@@ -629,6 +630,77 @@ void testProcessorAutomationStateAndRealtimeSafety()
     check(cpuPct < 5.0, "Low CPU usage (< 5% of single core)", "cpuPct=" + std::to_string(cpuPct));
 }
 
+void testSplitBandAndMidiTrigger()
+{
+    using namespace pulsearc;
+    using namespace pulsearc::dsp;
+    constexpr double sr = 48000.0;
+
+    VolumeShaper shaper;
+    shaper.prepare(sr, 512);
+
+    CurveData flatZero;
+    flatZero.applyPresetPoints({ { 0.0f, 0.0f, 0.0f, SegmentMode::Linear }, { 1.0f, 0.0f, 0.0f, SegmentMode::Linear } });
+    shaper.setCurve(0, flatZero);
+
+    ShaperParams sp;
+    sp.syncMode = SyncMode::FreeRun;
+    sp.attackMs = 0.2f;
+    sp.releaseMs = 1.0f;
+    sp.bandEnabled = true;
+    sp.bandFreqHz = 190.0f;
+    HostTransportInfo tr;
+
+    auto measureRms = [&](float freqHz) -> float
+    {
+        shaper.reset();
+        shaper.setCurve(0, flatZero);
+        constexpr int N = 8192;
+        std::vector<float> l(N), r(N);
+        for (int i = 0; i < N; ++i)
+        {
+            const float s = 0.5f * std::sin(2.0f * 3.1415926f * freqHz * static_cast<float>(i) / static_cast<float>(sr));
+            l[static_cast<size_t>(i)] = s;
+            r[static_cast<size_t>(i)] = s;
+        }
+        float* ptrs[2] = { l.data(), r.data() };
+        shaper.process(ptrs, 2, nullptr, 0, N, sp, tr);
+        double sum = 0.0;
+        for (int i = 4096; i < N; ++i)
+            sum += static_cast<double>(l[static_cast<size_t>(i)] * l[static_cast<size_t>(i)]);
+        return static_cast<float>(std::sqrt(sum / 4096.0));
+    };
+
+    const float lowRms  = measureRms(60.0f);
+    const float highRms = measureRms(3000.0f);
+    check(lowRms < 0.08f, "Split-Band ducks 60 Hz sub-bass strongly", "lowRms=" + std::to_string(lowRms));
+    check(highRms > 0.30f, "Split-Band preserves 3 kHz highs cleanly", "highRms=" + std::to_string(highRms));
+
+    // MIDI trigger resets phase cleanly on exact sample offset
+    CurveData ramp;
+    ramp.applyPresetPoints({ { 0.0f, 0.0f, 0.0f, SegmentMode::Linear }, { 1.0f, 1.0f, 0.0f, SegmentMode::Linear } });
+    shaper.reset();
+    shaper.setCurve(0, ramp);
+    sp.bandEnabled = false;
+    sp.syncMode = SyncMode::MidiTrigger;
+    sp.scOneShot = true;
+    sp.scFallback = false;
+    sp.bpm = 120.0f;
+    sp.divisionIdx = static_cast<int>(BeatDivision::Div_1_4);
+
+    std::vector<float> ml(256, 1.0f), mr(256, 1.0f);
+    float* mp[2] = { ml.data(), mr.data() };
+    shaper.process(mp, 2, nullptr, 0, 256, sp, tr, 100);
+    check(shaper.getCurrentPhase() > 0.0 && shaper.getCurrentPhase() < 0.05,
+          "MIDI trigger restarts one-shot curve phase", "phase=" + std::to_string(shaper.getCurrentPhase()));
+
+    // Check new APVTS parameters exist
+    PulseArcAudioProcessor proc;
+    check(proc.getAPVTS().getParameter(param::bandEnabled) != nullptr, "APVTS exposes bandEnabled");
+    check(proc.getAPVTS().getParameter(param::bandFreq) != nullptr, "APVTS exposes bandFreq");
+    check(proc.acceptsMidi(), "Processor accepts MIDI for MIDI Trigger mode");
+}
+
 } // namespace
 
 int main()
@@ -642,6 +714,7 @@ int main()
     testExternalSidechainTriggerAndFallback();
     testNaNSafety();
     testPresetsAndUndo();
+    testSplitBandAndMidiTrigger();
     testProcessorAutomationStateAndRealtimeSafety();
 
     std::cout << "========================================\n";

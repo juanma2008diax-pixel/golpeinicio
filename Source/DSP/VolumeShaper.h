@@ -29,6 +29,8 @@ struct ShaperParams
     bool  scOneShot       = true;
     bool  bypass          = false;
     bool  softClip        = false;
+    bool  bandEnabled     = false;
+    float bandFreqHz      = 190.0f; // 40..1000 Hz (split-band ducks frequencies below cutoff)
     SidechainParams sidechain {};
 };
 
@@ -57,14 +59,16 @@ public:
     void requestRetrigger() noexcept { retriggerRequested_.store(true, std::memory_order_release); }
 
     /** Main block processing routine. Supports mono (numChannels=1) or stereo (numChannels>=2),
-        and optional external sidechain pointers (nullptr when disconnected). */
+        optional external sidechain pointers (nullptr when disconnected),
+        and optional sample-accurate MIDI note trigger offset (-1 if no MIDI trigger in this block). */
     void process(float* const* mainChannels,
                  int numMainChannels,
                  const float* const* sidechainChannels,
                  int numSidechainChannels,
                  int numSamples,
                  const ShaperParams& params,
-                 const HostTransportInfo& transport) noexcept;
+                 const HostTransportInfo& transport,
+                 int midiTriggerSampleOffset = -1) noexcept;
 
     // Telemetry for UI (lock-free atomics)
     double getCurrentPhase() const noexcept { return uiPhase_.load(std::memory_order_relaxed); }
@@ -90,14 +94,40 @@ private:
     OnePoleSmoother timingSmoother_;
     OnePoleSmoother stereoOffsetSmoother_;
     OnePoleSmoother bypassWetSmoother_; // 1 = active, 0 = bypassed (click-free bypass)
+    OnePoleSmoother bandWetSmoother_;   // 0 = full band, 1 = split-band low end
+    OnePoleSmoother bandFreqSmoother_;  // Hz cutoff smoothed
 
     AsymmetricGainSmoother envSmootherL_;
     AsymmetricGainSmoother envSmootherR_;
+
+    struct BiquadState
+    {
+        float z1 = 0.0f;
+        float z2 = 0.0f;
+        void reset() noexcept { z1 = 0.0f; z2 = 0.0f; }
+    };
+    struct BiquadCoeffs
+    {
+        float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f, a1 = 0.0f, a2 = 0.0f;
+    };
+    static float tickBiquad(float x, const BiquadCoeffs& c, BiquadState& s) noexcept
+    {
+        const float y = c.b0 * x + s.z1;
+        s.z1 = c.b1 * x - c.a1 * y + s.z2;
+        s.z2 = c.b2 * x - c.a2 * y;
+        return y;
+    }
+
+    // Linkwitz-Riley 4th-order crossover (2x cascaded Q=0.7071 Butterworth LP & HP per channel)
+    BiquadCoeffs lrLpC_ {}, lrHpC_ {};
+    BiquadState lrLp1L_ {}, lrLp2L_ {}, lrHp1L_ {}, lrHp2L_ {};
+    BiquadState lrLp1R_ {}, lrLp2R_ {}, lrHp1R_ {}, lrHp2R_ {};
 
     double internalPhase_ = 0.0;
     double oneShotPhase_  = 1.0; // >= 1.0 means finished holding at end
     bool   oneShotActive_ = false;
     int    samplesSinceLastTrigger_ = 10000000;
+    int    samplesSinceLastMidi_    = 10000000;
     bool   wasPlaying_ = false;
 
     std::atomic<bool>   retriggerRequested_ { false };

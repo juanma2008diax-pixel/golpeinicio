@@ -15,6 +15,39 @@ namespace pulsearc::ui
 void drawMiniCurve(juce::Graphics& g, juce::Rectangle<float> bounds,
                    const dsp::CurveData& curve, juce::Colour accent, bool highlighted = false);
 
+/** Compact 2x8 thumbnail grid matching the minimalist Kickstart-inspired bottom curve picker. */
+class CurveThumbnailGrid final : public juce::Component
+{
+public:
+    static constexpr int kCols = 8;
+    static constexpr int kRows = 2;
+    static constexpr int kPerBank = kCols * kRows; // 16
+
+    explicit CurveThumbnailGrid(PulseArcAudioProcessor& proc);
+
+    void setBank(int bankIndex);
+    void nextBank();
+    void prevBank();
+    int getBank() const noexcept { return bankIndex_; }
+    int getNumBanks() const noexcept;
+    void refresh();
+
+    std::function<void(int)> onPresetSelected;
+
+    void paint(juce::Graphics& g) override;
+    void mouseDown(const juce::MouseEvent& e) override;
+    void mouseMove(const juce::MouseEvent& e) override;
+    void mouseExit(const juce::MouseEvent&) override;
+
+private:
+    juce::Rectangle<float> getSlotBounds(int slot) const noexcept;
+    int hitTestSlot(juce::Point<int> p) const noexcept;
+
+    PulseArcAudioProcessor& processor_;
+    int bankIndex_ = 0;
+    int hoveredSlot_ = -1;
+};
+
 /** Compact scrollable preset list embedded in the side panel with curve thumbnails. */
 class SidePresetList final : public juce::Component,
                              private juce::ListBoxModel

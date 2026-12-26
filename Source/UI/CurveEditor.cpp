@@ -70,13 +70,13 @@ void CurveEditor::setSelectedSegmentMode(dsp::SegmentMode mode)
 
 juce::Rectangle<float> CurveEditor::getPlotArea() const noexcept
 {
-    return getLocalBounds().toFloat().withTrimmedLeft(42.0f).withTrimmedRight(14.0f)
-                                     .withTrimmedTop(20.0f).withTrimmedBottom(24.0f);
+    // Clean full-bleed canvas matching the minimalist studio aesthetic
+    return getLocalBounds().toFloat().reduced(1.0f);
 }
 
 juce::Point<float> CurveEditor::curveToScreen(float x, float y) const noexcept
 {
-    const auto plot = getPlotArea();
+    const auto plot = getPlotArea().reduced(0.0f, 8.0f);
     return {
         plot.getX() + std::clamp(x, 0.0f, 1.0f) * plot.getWidth(),
         plot.getBottom() - std::clamp(y, 0.0f, 1.0f) * plot.getHeight()
@@ -85,7 +85,7 @@ juce::Point<float> CurveEditor::curveToScreen(float x, float y) const noexcept
 
 juce::Point<float> CurveEditor::screenToCurve(juce::Point<float> p) const noexcept
 {
-    const auto plot = getPlotArea();
+    const auto plot = getPlotArea().reduced(0.0f, 8.0f);
     const float nx = (p.x - plot.getX()) / std::max(1.0f, plot.getWidth());
     const float ny = (plot.getBottom() - p.y) / std::max(1.0f, plot.getHeight());
     return { std::clamp(nx, 0.0f, 1.0f), std::clamp(ny, 0.0f, 1.0f) };
@@ -132,7 +132,7 @@ int CurveEditor::hitTestTensionHandle(juce::Point<float> pos, float radius) cons
         const auto s0 = curveToScreen(pts[i].x, pts[i].y);
         const auto s1 = curveToScreen(pts[i + 1].x, pts[i + 1].y);
         if (s1.x - s0.x < 34.0f)
-            continue; // Too narrow for tension diamond
+            continue;
 
         const float d = pos.getDistanceFrom(getTensionHandlePos(i));
         if (d < bestDist)
@@ -169,90 +169,90 @@ void CurveEditor::paint(juce::Graphics& g)
 {
     const auto full = getLocalBounds().toFloat();
     const auto plot = getPlotArea();
-    const juce::Colour accent = (activeChannel_ == 0) ? Theme::cyan : Theme::purpleBright;
-    const juce::Colour secAccent = (activeChannel_ == 0) ? Theme::purple : Theme::cyan;
+    const auto curveBox = plot.reduced(0.0f, 8.0f);
 
-    // Outer recessed canvas frame
-    Theme::drawCard(g, full, 8.0f, Theme::bgCanvas, Theme::borderSubtle);
+    const juce::Colour accent = (activeChannel_ == 0) ? Theme::yellow : juce::Colour(0xFFE5E7EB);
+    const juce::Colour secAccent = (activeChannel_ == 0) ? juce::Colour(0xFF8B909B) : Theme::yellow;
 
-    // Subtle interior vignette gradient
-    juce::ColourGradient bgGrad(juce::Colour(0xFF10141F), plot.getCentreX(), plot.getY(),
-                                Theme::bgCanvas, plot.getCentreX(), plot.getBottom(), false);
-    g.setGradientFill(bgGrad);
-    g.fillRoundedRectangle(plot, 4.0f);
+    // Dark recessed plot container
+    g.setColour(Theme::bgCanvas);
+    g.fillRoundedRectangle(full, 8.0f);
 
-    // Clip dynamic layers strictly to plot box
+    // Subtle top-to-bottom charcoal depth gradient
     {
         juce::Graphics::ScopedSaveState ss(g);
-        g.reduceClipRegion(plot.toNearestInt());
+        juce::Path clipPath;
+        clipPath.addRoundedRectangle(plot, 7.0f);
+        g.reduceClipRegion(clipPath);
 
-        // 1. Grid lines (horizontal gain levels + vertical time subdivisions)
+        juce::ColourGradient bgGrad(juce::Colour(0xFF191B1F), plot.getCentreX(), plot.getY(),
+                                    juce::Colour(0xFF131417), plot.getCentreX(), plot.getBottom(), false);
+        g.setGradientFill(bgGrad);
+        g.fillRect(plot);
+
+        // 1. Subtle minimalist grid
         if (showGrid_)
         {
-            const std::array<float, 5> gainMarks { 1.0f, 0.5012f, 0.2512f, 0.0631f, 0.0f }; // 0, -6, -12, -24, -inf dB
-            for (size_t i = 0; i < gainMarks.size(); ++i)
+            const int vDivs = 16;
+            for (int i = 1; i < vDivs; ++i)
             {
-                const float py = curveToScreen(0.0f, gainMarks[i]).y;
-                g.setColour(i == 0 ? Theme::borderStrong.withAlpha(0.65f) : Theme::borderSubtle.withAlpha(0.55f));
-                g.drawHorizontalLine(static_cast<int>(std::round(py)), plot.getX(), plot.getRight());
-            }
-
-            // Linear quarter-height faint lines for easier visual balance
-            for (int i = 1; i < 4; ++i)
-            {
-                const float py = plot.getBottom() - (static_cast<float>(i) * 0.25f) * plot.getHeight();
-                g.setColour(Theme::borderSubtle.withAlpha(0.22f));
-                g.drawHorizontalLine(static_cast<int>(std::round(py)), plot.getX(), plot.getRight());
-            }
-
-            const int divs = std::max(4, gridSubdiv_);
-            for (int i = 0; i <= divs; ++i)
-            {
-                const float frac = static_cast<float>(i) / static_cast<float>(divs);
-                const float px = plot.getX() + frac * plot.getWidth();
-                const bool isMajor = (i % (divs / 4) == 0);
-                g.setColour(isMajor ? Theme::borderStrong.withAlpha(0.60f) : Theme::borderSubtle.withAlpha(0.32f));
+                const float px = plot.getX() + (static_cast<float>(i) / static_cast<float>(vDivs)) * plot.getWidth();
+                const bool isMajor = (i % 4 == 0);
+                g.setColour(juce::Colours::white.withAlpha(isMajor ? 0.075f : 0.032f));
                 g.drawVerticalLine(static_cast<int>(std::round(px)), plot.getY(), plot.getBottom());
+            }
+
+            const int hDivs = 8;
+            for (int i = 1; i < hDivs; ++i)
+            {
+                const float py = plot.getY() + (static_cast<float>(i) / static_cast<float>(hDivs)) * plot.getHeight();
+                const bool isCenter = (i == 4);
+                g.setColour(juce::Colours::white.withAlpha(isCenter ? 0.14f : 0.038f));
+                g.drawHorizontalLine(static_cast<int>(std::round(py)), plot.getX(), plot.getRight());
             }
         }
 
-        // 2. Live phase-aligned waveform scope behind the curve
+        // 2. Centered bipolar translucent gray waveform overlay behind curve
         if (showWaveform_)
         {
-            const float centerY = plot.getBottom();
-            const float maxH = plot.getHeight() * 0.92f;
-            juce::Path dryPath;
-            juce::Path wetPath;
-            dryPath.startNewSubPath(plot.getX(), centerY);
-            wetPath.startNewSubPath(plot.getX(), centerY);
-
+            const float midY = plot.getCentreY();
+            const float maxAmp = plot.getHeight() * 0.44f;
             constexpr size_t N = dsp::PhaseScopeBuffer::kNumBins;
+
+            // Draw clean vertical audio waveform bars + translucent silhouette
+            juce::Path upperWave;
+            upperWave.startNewSubPath(plot.getX(), midY);
             for (size_t i = 0; i < N; ++i)
             {
                 const float t = static_cast<float>(i) / static_cast<float>(N - 1);
                 const float x = plot.getX() + t * plot.getWidth();
-                const float dryH = std::min(1.0f, dryScope_[i]) * maxH;
-                const float wetH = std::min(1.0f, wetScope_[i]) * maxH;
-                dryPath.lineTo(x, centerY - dryH);
-                wetPath.lineTo(x, centerY - wetH);
+                const float env = std::min(1.0f, dryScope_[i]) * maxAmp;
+                // Modulate smoothly for natural bipolar waveform appearance while honoring exact envelope peak
+                const float waveSign = std::sin(static_cast<float>(i) * 1.45f) * 0.30f + 0.70f;
+                const float amp = env * waveSign;
+                upperWave.lineTo(x, midY - amp);
+                if (amp > 1.2f)
+                {
+                    g.setColour(juce::Colour(0x28D4D8DF));
+                    g.drawVerticalLine(static_cast<int>(std::round(x)), midY - env, midY + env);
+                }
             }
-            dryPath.lineTo(plot.getRight(), centerY);
-            wetPath.lineTo(plot.getRight(), centerY);
-            dryPath.closeSubPath();
-            wetPath.closeSubPath();
-
-            g.setColour(Theme::textMuted.withAlpha(0.16f));
-            g.fillPath(dryPath);
-            g.setColour(Theme::textSecondary.withAlpha(0.18f));
-            g.strokePath(dryPath, juce::PathStrokeType(1.0f));
-
-            juce::ColourGradient wetGrad(accent.withAlpha(0.28f), plot.getCentreX(), plot.getY(),
-                                         accent.withAlpha(0.05f), plot.getCentreX(), plot.getBottom(), false);
-            g.setGradientFill(wetGrad);
-            g.fillPath(wetPath);
+            for (size_t i = N; i-- > 0;)
+            {
+                const float t = static_cast<float>(i) / static_cast<float>(N - 1);
+                const float x = plot.getX() + t * plot.getWidth();
+                const float env = std::min(1.0f, dryScope_[i]) * maxAmp;
+                const float waveSign = std::sin(static_cast<float>(i) * 1.45f) * 0.30f + 0.70f;
+                upperWave.lineTo(x, midY + env * waveSign);
+            }
+            upperWave.closeSubPath();
+            g.setColour(juce::Colour(0x18B5B9C4));
+            g.fillPath(upperWave);
+            g.setColour(juce::Colour(0x2AE2E5EB));
+            g.strokePath(upperWave, juce::PathStrokeType(0.9f));
         }
 
-        // 3. Inactive secondary curve ghost (when Dual L/R or Mid/Side mode)
+        // 3. Inactive secondary curve ghost (in Dual L/R or Mid/Side mode)
         if (showSecondary_)
         {
             juce::Path secPath;
@@ -260,23 +260,19 @@ void CurveEditor::paint(juce::Graphics& g)
             for (int i = 0; i <= steps; ++i)
             {
                 const float t = static_cast<float>(i) / static_cast<float>(steps);
-                const float y = secondaryCurve_.evaluate(t);
-                const auto pt = curveToScreen(t, y);
+                const auto pt = curveToScreen(t, secondaryCurve_.evaluate(t));
                 if (i == 0) secPath.startNewSubPath(pt);
                 else secPath.lineTo(pt);
             }
-            g.setColour(secAccent.withAlpha(0.38f));
-            g.strokePath(secPath, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.setColour(secAccent.withAlpha(0.35f));
+            g.strokePath(secPath, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
-        // 4. Build effective curve path (raw editable + depth preview!)
+        // 4. Main thick luminous yellow volume curve + soft warm fill underneath
         constexpr int kSteps = 320;
         juce::Path rawLine;
         juce::Path underFill;
-        juce::Path duckMask;
-
-        underFill.startNewSubPath(plot.getX(), plot.getBottom());
-        duckMask.startNewSubPath(plot.getX(), plot.getY());
+        underFill.startNewSubPath(curveBox.getX(), plot.getBottom());
 
         const float effAmt = std::clamp(depth_ * mix_, 0.0f, 1.0f);
         juce::Path effLine;
@@ -299,213 +295,166 @@ void CurveEditor::paint(juce::Graphics& g)
                 rawLine.lineTo(ptRaw);
                 effLine.lineTo(ptEff);
             }
-
             underFill.lineTo(ptRaw);
-            duckMask.lineTo(ptEff);
         }
 
-        underFill.lineTo(plot.getRight(), plot.getBottom());
+        underFill.lineTo(curveBox.getRight(), plot.getBottom());
         underFill.closeSubPath();
-        duckMask.lineTo(plot.getRight(), plot.getY());
-        duckMask.closeSubPath();
 
-        // Translucent purple gain-reduction mask above the effective curve
-        juce::ColourGradient maskGrad(Theme::purple.withAlpha(0.18f), plot.getCentreX(), plot.getY(),
-                                      Theme::purple.withAlpha(0.03f), plot.getCentreX(), plot.getBottom(), false);
-        g.setGradientFill(maskGrad);
-        g.fillPath(duckMask);
-
-        // Soft neon fill under raw curve
-        juce::ColourGradient fillGrad(accent.withAlpha(0.24f), plot.getCentreX(), plot.getY(),
+        // Warm translucent yellow fill beneath curve
+        juce::ColourGradient fillGrad(accent.withAlpha(0.20f), plot.getCentreX(), curveBox.getY(),
                                       accent.withAlpha(0.02f), plot.getCentreX(), plot.getBottom(), false);
         g.setGradientFill(fillGrad);
         g.fillPath(underFill);
 
-        // Show faint dashed/thin effective line when Depth or Mix < 100%
-        if (effAmt < 0.99f)
-        {
-            g.setColour(accent.withAlpha(0.45f));
-            g.strokePath(effLine, juce::PathStrokeType(1.3f));
-        }
-
-        // Glow pass + crisp core curve stroke
-        g.setColour(accent.withAlpha(0.14f));
-        g.strokePath(rawLine, juce::PathStrokeType(8.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.setColour(accent.withAlpha(0.32f));
-        g.strokePath(rawLine, juce::PathStrokeType(4.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.setColour(accent.brighter(0.3f));
-        g.strokePath(rawLine, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-
-        // 5. Animated Playhead + Trail + Riding Spark Dot
-        const float playX = plot.getX() + static_cast<float>(playPhase_) * plot.getWidth();
-        const float trailW = std::min(playX - plot.getX(), plot.getWidth() * 0.14f);
-        if (trailW > 2.0f)
-        {
-            juce::ColourGradient trail(accent.withAlpha(0.0f), playX - trailW, plot.getCentreY(),
-                                       accent.withAlpha(0.16f), playX, plot.getCentreY(), false);
-            g.setGradientFill(trail);
-            g.fillRect(playX - trailW, plot.getY(), trailW, plot.getHeight());
-        }
-
-        g.setColour(accent.withAlpha(0.35f));
-        g.fillRect(playX - 2.0f, plot.getY(), 4.0f, plot.getHeight());
-        g.setColour(juce::Colours::white.withAlpha(0.88f));
-        g.drawVerticalLine(static_cast<int>(std::round(playX)), plot.getY(), plot.getBottom());
-
-        const float playCurveY = curve_.evaluate(static_cast<float>(playPhase_));
-        const float playEffY = 1.0f - effAmt * (1.0f - playCurveY);
-        const auto sparkPt = curveToScreen(static_cast<float>(playPhase_), playEffY);
-        g.setColour(accent.withAlpha(0.45f));
-        g.fillEllipse(sparkPt.x - 10.0f, sparkPt.y - 10.0f, 20.0f, 20.0f);
-        g.setColour(accent);
-        g.fillEllipse(sparkPt.x - 5.5f, sparkPt.y - 5.5f, 11.0f, 11.0f);
-        g.setColour(juce::Colours::white);
-        g.fillEllipse(sparkPt.x - 2.8f, sparkPt.y - 2.8f, 5.6f, 5.6f);
-
-        // Draw mode indicator pill inside canvas corner
-        if (drawMode_)
-        {
-            const juce::Rectangle<float> pill(plot.getRight() - 94.0f, plot.getY() + 8.0f, 86.0f, 20.0f);
-            g.setColour(Theme::purple.withAlpha(0.28f));
-            g.fillRoundedRectangle(pill, 10.0f);
-            g.setColour(Theme::purpleBright);
-            g.drawRoundedRectangle(pill, 10.0f, 1.0f);
-            g.setFont(Theme::font(9.5f, true));
-            g.setColour(juce::Colours::white);
-            g.drawFittedText("DRAW MODE", pill.toNearestInt(), juce::Justification::centred, 1);
-        }
-    }
-
-    // Plot inner border
-    g.setColour(Theme::borderStrong.withAlpha(0.65f));
-    g.drawRoundedRectangle(plot, 4.0f, 1.0f);
-
-    // 6. Midpoint Tension Diamonds (drawn unclipped so 0dB / -inf edges stay crisp)
-    const auto& pts = curve_.getPoints();
-    for (size_t i = 0; i + 1 < pts.size(); ++i)
-    {
-        if (pts[i].mode == dsp::SegmentMode::Hold)
-            continue;
-        const auto s0 = curveToScreen(pts[i].x, pts[i].y);
-        const auto s1 = curveToScreen(pts[i + 1].x, pts[i + 1].y);
-        if (s1.x - s0.x < 34.0f)
-            continue;
-
-        const auto tp = getTensionHandlePos(i);
-        const bool hot = (static_cast<int>(i) == hoveredTensionSeg_ || (dragKind_ == DragKind::Tension && static_cast<int>(i) == dragTensionSeg_));
-        const float r = hot ? 5.6f : 3.9f;
-
-        juce::Path diamond;
-        diamond.startNewSubPath(tp.x, tp.y - r);
-        diamond.lineTo(tp.x + r, tp.y);
-        diamond.lineTo(tp.x, tp.y + r);
-        diamond.lineTo(tp.x - r, tp.y);
-        diamond.closeSubPath();
-
-        g.setColour(hot ? Theme::purpleBright : Theme::bgOuter);
-        g.fillPath(diamond);
-        g.setColour(hot ? juce::Colours::white : Theme::purpleBright.withAlpha(0.85f));
-        g.strokePath(diamond, juce::PathStrokeType(hot ? 1.8f : 1.2f));
-    }
-
-    // 7. Control Points (drawn unclipped so boundary nodes are full circles)
-    for (size_t i = 0; i < pts.size(); ++i)
-    {
-        const auto sp = curveToScreen(pts[i].x, pts[i].y);
-        const bool isSel = (static_cast<int>(i) == selectedPoint_);
-        const bool isHov = (static_cast<int>(i) == hoveredPoint_);
-        const bool isEnd = (i == 0 || i + 1 == pts.size());
-
-        const float r = (isSel || isHov) ? 7.2f : (isEnd ? 5.8f : 5.4f);
-
-        if (isSel || isHov)
+        // If Mix or Depth < 100%, show faint effective curve preview
+        if (effAmt < 0.98f)
         {
             g.setColour(accent.withAlpha(0.32f));
-            g.fillEllipse(sp.x - r - 4.5f, sp.y - r - 4.5f, (r + 4.5f) * 2.0f, (r + 4.5f) * 2.0f);
+            g.strokePath(effLine, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
-        g.setColour(Theme::bgOuter);
-        g.fillEllipse(sp.x - r, sp.y - r, r * 2.0f, r * 2.0f);
+        // Multi-pass warm luminous yellow stroke (thick, clean, iconic)
+        g.setColour(accent.withAlpha(0.14f));
+        g.strokePath(rawLine, juce::PathStrokeType(11.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(accent.withAlpha(0.32f));
+        g.strokePath(rawLine, juce::PathStrokeType(6.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(accent);
+        g.strokePath(rawLine, juce::PathStrokeType(3.1f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(Theme::yellowBright.withAlpha(0.65f));
+        g.strokePath(rawLine, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        g.setColour(isSel ? juce::Colours::white : accent.brighter(0.25f));
-        g.drawEllipse(sp.x - r, sp.y - r, r * 2.0f, r * 2.0f, isSel ? 2.2f : 1.8f);
-
-        if (isSel || isHov)
+        // 5. Playhead (clean subtle vertical indicator when running)
+        if (playPhase_ > 0.002)
         {
-            g.setColour(accent);
-            g.fillEllipse(sp.x - 2.6f, sp.y - 2.6f, 5.2f, 5.2f);
+            const float playX = curveBox.getX() + static_cast<float>(playPhase_) * curveBox.getWidth();
+            const float trailW = std::min(playX - curveBox.getX(), curveBox.getWidth() * 0.08f);
+            if (trailW > 2.0f)
+            {
+                juce::ColourGradient trail(accent.withAlpha(0.0f), playX - trailW, plot.getCentreY(),
+                                           accent.withAlpha(0.09f), playX, plot.getCentreY(), false);
+                g.setGradientFill(trail);
+                g.fillRect(playX - trailW, plot.getY(), trailW, plot.getHeight());
+            }
+
+            g.setColour(accent.withAlpha(0.28f));
+            g.drawVerticalLine(static_cast<int>(std::round(playX)), plot.getY(), plot.getBottom());
+
+            const float playCurveY = curve_.evaluate(static_cast<float>(playPhase_));
+            const auto sparkPt = curveToScreen(static_cast<float>(playPhase_), playCurveY);
+            g.setColour(accent.withAlpha(0.35f));
+            g.fillEllipse(sparkPt.x - 8.5f, sparkPt.y - 8.5f, 17.0f, 17.0f);
+            g.setColour(Theme::yellowBright);
+            g.fillEllipse(sparkPt.x - 3.8f, sparkPt.y - 3.8f, 7.6f, 7.6f);
+        }
+
+        // 6. Discreet "END" label in top-right corner when applicable to loop / one-shot trigger mode
+        if (showEndBadge_)
+        {
+            const juce::Rectangle<float> endPill(plot.getRight() - 48.0f, plot.getY() + 14.0f, 38.0f, 20.0f);
+            g.setColour(juce::Colour(0xE030333A));
+            g.fillRoundedRectangle(endPill, 4.0f);
+            g.setColour(juce::Colour(0x55FFFFFF));
+            g.drawRoundedRectangle(endPill, 4.0f, 0.9f);
+            g.setFont(Theme::font(10.5f, true));
+            g.setColour(Theme::textPrimary);
+            g.drawFittedText("END", endPill.toNearestInt(), juce::Justification::centred, 1);
+        }
+
+        // Draw mode indicator pill if active
+        if (drawMode_)
+        {
+            const juce::Rectangle<float> pill(plot.getX() + 10.0f, plot.getY() + 10.0f, 78.0f, 20.0f);
+            g.setColour(Theme::yellow.withAlpha(0.24f));
+            g.fillRoundedRectangle(pill, 10.0f);
+            g.setColour(Theme::yellow);
+            g.drawRoundedRectangle(pill, 10.0f, 1.0f);
+            g.setFont(Theme::font(9.5f, true));
+            g.setColour(Theme::yellowBright);
+            g.drawFittedText("DRAW", pill.toNearestInt(), juce::Justification::centred, 1);
         }
     }
 
-    // 8. Hover Crosshair + Floating Readout Badge
-    if (hasMouseHover_ && plot.contains(hoverPos_) && dragKind_ != DragKind::Freehand)
+    // Crisp outer border
+    g.setColour(Theme::borderSubtle.brighter(0.12f));
+    g.drawRoundedRectangle(full.reduced(0.5f), 8.0f, 1.0f);
+
+    // 7. Interactive points & tension diamonds (subtle when idle, crisp when hovering/dragging!)
+    const bool showHandles = hasMouseHover_ || dragKind_ != DragKind::None || selectedPoint_ >= 0;
+    if (showHandles)
     {
-        g.setColour(Theme::textMuted.withAlpha(0.30f));
-        g.drawHorizontalLine(static_cast<int>(hoverPos_.y), plot.getX(), plot.getRight());
-        g.drawVerticalLine(static_cast<int>(hoverPos_.x), plot.getY(), plot.getBottom());
+        const auto& pts = curve_.getPoints();
+        for (size_t i = 0; i + 1 < pts.size(); ++i)
+        {
+            if (pts[i].mode == dsp::SegmentMode::Hold)
+                continue;
+            const auto s0 = curveToScreen(pts[i].x, pts[i].y);
+            const auto s1 = curveToScreen(pts[i + 1].x, pts[i + 1].y);
+            if (s1.x - s0.x < 34.0f)
+                continue;
 
-        const auto cv = screenToCurve(hoverPos_);
-        const float db = dsp::gainToDb(cv.y);
-        const juce::String dbStr = (cv.y <= 0.002f) ? "-inf dB" : (juce::String(db, 1) + " dB");
-        const juce::String readout = (dragKind_ == DragKind::Tension && dragTensionSeg_ >= 0)
-            ? ("TENSION: " + juce::String(curve_.getPoints()[static_cast<size_t>(dragTensionSeg_)].tension, 2))
-            : (juce::String(cv.x * 100.0f, 1) + "%  |  " + dbStr + " (" + juce::String(juce::roundToInt(cv.y * 100.0f)) + "%)");
+            const auto tp = getTensionHandlePos(i);
+            const bool hot = (static_cast<int>(i) == hoveredTensionSeg_ || (dragKind_ == DragKind::Tension && static_cast<int>(i) == dragTensionSeg_));
+            const float r = hot ? 5.2f : 3.6f;
 
-        const float bw = 138.0f;
-        const float bh = 20.0f;
-        float bx = hoverPos_.x + 12.0f;
-        float by = hoverPos_.y - 26.0f;
-        if (bx + bw > plot.getRight() - 4.0f) bx = hoverPos_.x - bw - 12.0f;
-        if (by < plot.getY() + 4.0f) by = hoverPos_.y + 12.0f;
+            juce::Path diamond;
+            diamond.startNewSubPath(tp.x, tp.y - r);
+            diamond.lineTo(tp.x + r, tp.y);
+            diamond.lineTo(tp.x, tp.y + r);
+            diamond.lineTo(tp.x - r, tp.y);
+            diamond.closeSubPath();
 
-        g.setColour(Theme::bgCardRaised.withAlpha(0.92f));
-        g.fillRoundedRectangle(bx, by, bw, bh, 4.0f);
-        g.setColour(accent.withAlpha(0.55f));
-        g.drawRoundedRectangle(bx, by, bw, bh, 4.0f, 0.9f);
-        g.setFont(Theme::monoFont(9.5f, true));
-        g.setColour(Theme::textPrimary);
-        g.drawFittedText(readout, static_cast<int>(bx), static_cast<int>(by),
-                         static_cast<int>(bw), static_cast<int>(bh), juce::Justification::centred, 1);
-    }
+            g.setColour(hot ? Theme::yellowBright : Theme::bgOuter);
+            g.fillPath(diamond);
+            g.setColour(hot ? juce::Colours::white : Theme::yellow.withAlpha(0.75f));
+            g.strokePath(diamond, juce::PathStrokeType(hot ? 1.6f : 1.1f));
+        }
 
-    // 9. Axis Labels (Gain dB left gutter + Time fraction bottom gutter)
-    g.setFont(Theme::monoFont(9.5f, false));
-    g.setColour(Theme::textMuted);
+        for (size_t i = 0; i < pts.size(); ++i)
+        {
+            const auto sp = curveToScreen(pts[i].x, pts[i].y);
+            const bool isSel = (static_cast<int>(i) == selectedPoint_);
+            const bool isHov = (static_cast<int>(i) == hoveredPoint_);
+            const float r = (isSel || isHov) ? 6.4f : 4.5f;
 
-    const std::pair<float, const char*> yLabels[] = {
-        { 1.0000f, " 0dB" },
-        { 0.5012f, "-6dB" },
-        { 0.2512f, "-12" },
-        { 0.0631f, "-24" },
-        { 0.0000f, "-inf" }
-    };
-    for (const auto& [val, txt] : yLabels)
-    {
-        const float py = curveToScreen(0.0f, val).y;
-        g.drawFittedText(txt, 4, static_cast<int>(py - 7.0f), 34, 14, juce::Justification::centredRight, 1);
-    }
+            if (isSel || isHov)
+            {
+                g.setColour(accent.withAlpha(0.32f));
+                g.fillEllipse(sp.x - r - 4.0f, sp.y - r - 4.0f, (r + 4.0f) * 2.0f, (r + 4.0f) * 2.0f);
+            }
 
-    const int safeDiv = std::clamp(divisionIdx_, 0, static_cast<int>(kDivisions.size()) - 1);
-    const char* divText = kDivisions[static_cast<size_t>(safeDiv)].label;
-    const char* pctLabels[4] = { "0%", "25%", "50%", "75%" };
-    for (int i = 0; i <= 4; ++i)
-    {
-        const float frac = static_cast<float>(i) * 0.25f;
-        const float px = plot.getX() + frac * plot.getWidth();
-        const juce::String lbl = (i == 4) ? ("[" + juce::String(divText) + "]") : juce::String(pctLabels[i]);
-        g.setColour(i == 4 ? accent.withAlpha(0.85f) : Theme::textMuted);
-        g.drawFittedText(lbl, static_cast<int>(px - (i == 4 ? 32.0f : 18.0f)), static_cast<int>(plot.getBottom() + 5.0f),
-                         (i == 4 ? 42 : 36), 14, i == 4 ? juce::Justification::centredRight : juce::Justification::centred, 1);
-    }
+            g.setColour(Theme::bgOuter);
+            g.fillEllipse(sp.x - r, sp.y - r, r * 2.0f, r * 2.0f);
+            g.setColour(isSel ? juce::Colours::white : accent);
+            g.drawEllipse(sp.x - r, sp.y - r, r * 2.0f, r * 2.0f, isSel ? 2.0f : 1.6f);
+        }
 
-    // Subtle hint in top header strip above plot
-    if (full.getWidth() > 480.0f)
-    {
-        g.setFont(Theme::font(9.0f, false));
-        g.setColour(Theme::textMuted.withAlpha(0.72f));
-        g.drawFittedText("Double-click: add / remove point   |   Drag diamond: bend tension   |   Right-click: options",
-                         static_cast<int>(plot.getX()), static_cast<int>(full.getY() + 3.0f),
-                         static_cast<int>(plot.getWidth()), 14, juce::Justification::centredRight, 1);
+        // Hover readout pill
+        if (hasMouseHover_ && plot.contains(hoverPos_) && dragKind_ != DragKind::Freehand)
+        {
+            const auto cv = screenToCurve(hoverPos_);
+            const float db = dsp::gainToDb(cv.y);
+            const juce::String dbStr = (cv.y <= 0.002f) ? "-inf dB" : (juce::String(db, 1) + " dB");
+            const juce::String readout = (dragKind_ == DragKind::Tension && dragTensionSeg_ >= 0)
+                ? ("TENSION: " + juce::String(curve_.getPoints()[static_cast<size_t>(dragTensionSeg_)].tension, 2))
+                : (juce::String(cv.x * 100.0f, 0) + "%  |  " + dbStr);
+
+            const float bw = 104.0f;
+            const float bh = 18.0f;
+            float bx = hoverPos_.x + 12.0f;
+            float by = hoverPos_.y - 24.0f;
+            if (bx + bw > plot.getRight() - 6.0f) bx = hoverPos_.x - bw - 12.0f;
+            if (by < plot.getY() + 6.0f) by = hoverPos_.y + 12.0f;
+
+            g.setColour(Theme::bgCardRaised.withAlpha(0.92f));
+            g.fillRoundedRectangle(bx, by, bw, bh, 4.0f);
+            g.setColour(accent.withAlpha(0.55f));
+            g.drawRoundedRectangle(bx, by, bw, bh, 4.0f, 0.9f);
+            g.setFont(Theme::monoFont(9.5f, true));
+            g.setColour(Theme::textPrimary);
+            g.drawFittedText(readout, static_cast<int>(bx), static_cast<int>(by),
+                             static_cast<int>(bw), static_cast<int>(bh), juce::Justification::centred, 1);
+        }
     }
 }
 
@@ -590,7 +539,7 @@ void CurveEditor::mouseDrag(const juce::MouseEvent& e)
     else if (dragKind_ == DragKind::Tension && dragTensionSeg_ >= 0)
     {
         const float sensitivity = e.mods.isShiftDown() ? 0.0025f : 0.009f;
-        const float dy = dragStartMouseY_ - pos.y; // Drag UP => positive tension (bends UP)
+        const float dy = dragStartMouseY_ - pos.y;
         curve_.setSegmentTension(static_cast<size_t>(dragTensionSeg_), dragStartTension_ + dy * sensitivity);
         dirtyDuringDrag_ = true;
         if (onCurveChangedLive) onCurveChangedLive(curve_);
@@ -632,7 +581,6 @@ void CurveEditor::mouseDoubleClick(const juce::MouseEvent& e)
     const int ptHit = hitTestPoint(pos);
     if (ptHit >= 0)
     {
-        // Delete interior control point on double click
         if (curve_.removePoint(static_cast<size_t>(ptHit)))
         {
             selectedPoint_ = -1;
@@ -733,7 +681,6 @@ void CurveEditor::simplifyFreehandAndApply()
     if (freehandStroke_.size() < 2)
         return;
 
-    // Bin freehand samples into 24 horizontal buckets for a clean editable curve
     constexpr int kBins = 24;
     std::array<float, kBins> sum {};
     std::array<int, kBins> cnt {};
@@ -753,7 +700,6 @@ void CurveEditor::simplifyFreehandAndApply()
         maxX = std::max(maxX, p.x);
     }
 
-    // Remove existing interior points within the painted span
     std::vector<dsp::CurvePoint> kept;
     kept.push_back(pts.front());
     for (size_t i = 1; i + 1 < pts.size(); ++i)
@@ -775,7 +721,7 @@ void CurveEditor::simplifyFreehandAndApply()
         else if (b == kBins - 1)
             curve_.movePoint(curve_.getNumPoints() - 1, 1.0f, y, loopLink_);
         else
-            curve_.addPoint(x, y, 0.0f, dsp::SegmentMode::Linear);
+            curve_.addPoint(x, y, 0.0f, dsp::SegmentMode::Smooth);
     }
 }
 
@@ -804,7 +750,7 @@ void CurveEditor::showContextMenu(juce::Point<int> screenPos, int ptIdx, int seg
     menu.addItem(7, "Set All Segments Linear");
     menu.addItem(8, "Flip Vertically");
     menu.addItem(9, "Mirror Horizontally");
-    menu.addItem(10, "Reset Classic Sidechain");
+    menu.addItem(10, "Reset Classic 4x4");
     menu.addItem(11, "Reset Flat (100% Unity)");
 
     juce::Component::SafePointer<CurveEditor> safeThis(this);

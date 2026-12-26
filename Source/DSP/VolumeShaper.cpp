@@ -21,6 +21,8 @@ void VolumeShaper::prepare(double sampleRate, int /*maxBlockSize*/) noexcept
     timingSmoother_.prepare(sampleRate_, 15.0f);
     stereoOffsetSmoother_.prepare(sampleRate_, 15.0f);
     bypassWetSmoother_.prepare(sampleRate_, 6.0f);
+    bandWetSmoother_.prepare(sampleRate_, 8.0f);
+    bandFreqSmoother_.prepare(sampleRate_, 15.0f);
 
     envSmootherL_.prepare(sampleRate_);
     envSmootherR_.prepare(sampleRate_);
@@ -40,6 +42,11 @@ void VolumeShaper::reset() noexcept
     timingSmoother_.reset(0.0f);
     stereoOffsetSmoother_.reset(0.0f);
     bypassWetSmoother_.reset(1.0f);
+    bandWetSmoother_.reset(0.0f);
+    bandFreqSmoother_.reset(190.0f);
+
+    lrLp1L_.reset(); lrLp2L_.reset(); lrHp1L_.reset(); lrHp2L_.reset();
+    lrLp1R_.reset(); lrLp2R_.reset(); lrHp1R_.reset(); lrHp2R_.reset();
 
     envSmootherL_.reset(1.0f);
     envSmootherR_.reset(1.0f);
@@ -48,6 +55,7 @@ void VolumeShaper::reset() noexcept
     oneShotPhase_ = 1.0;
     oneShotActive_ = false;
     samplesSinceLastTrigger_ = static_cast<int>(sampleRate_ * 10.0);
+    samplesSinceLastMidi_    = static_cast<int>(sampleRate_ * 10.0);
     wasPlaying_ = false;
     retriggerRequested_.store(false, std::memory_order_relaxed);
     uiPhase_.store(0.0, std::memory_order_relaxed);
@@ -61,7 +69,8 @@ void VolumeShaper::process(float* const* mainChannels,
                            int numSidechainChannels,
                            int numSamples,
                            const ShaperParams& params,
-                           const HostTransportInfo& transport) noexcept
+                           const HostTransportInfo& transport,
+                           int midiTriggerSampleOffset) noexcept
 {
     if (mainChannels == nullptr || numMainChannels <= 0 || numSamples <= 0)
         return;
@@ -76,6 +85,8 @@ void VolumeShaper::process(float* const* mainChannels,
     timingSmoother_.setTarget(std::clamp(params.timingOffset, -0.5f, 0.5f));
     stereoOffsetSmoother_.setTarget(std::clamp(params.stereoOffset, -0.5f, 0.5f));
     bypassWetSmoother_.setTarget(params.bypass ? 0.0f : 1.0f);
+    bandWetSmoother_.setTarget(params.bandEnabled ? 1.0f : 0.0f);
+    bandFreqSmoother_.setTarget(std::clamp(params.bandFreqHz, 40.0f, 1000.0f));
 
     envSmootherL_.setAttackReleaseMs(std::clamp(params.attackMs, 0.1f, 150.0f),
                                      std::clamp(params.releaseMs, 1.0f, 500.0f));
@@ -94,7 +105,8 @@ void VolumeShaper::process(float* const* mainChannels,
     const double beatsPerSample = beatsPerSecond / sampleRate_;
     const double phaseInc = beatsPerSample / cycleBeats;
 
-    const bool hostSyncActive = (params.syncMode == SyncMode::HostSync || (params.syncMode == SyncMode::AudioTrigger && params.scFallback))
+    const bool hostSyncActive = (params.syncMode == SyncMode::HostSync
+                                 || ((params.syncMode == SyncMode::AudioTrigger || params.syncMode == SyncMode::MidiTrigger) && params.scFallback))
                                 && transport.isValid && transport.isPlaying && hasValidHostBpm;
     const bool hasSidechainInput = (sidechainChannels != nullptr && numSidechainChannels > 0 && sidechainChannels[0] != nullptr);
     const int fallbackTimeoutSamples = std::max(static_cast<int>(sampleRate_ * 0.2),
@@ -121,8 +133,48 @@ void VolumeShaper::process(float* const* mainChannels,
     double lastDisplayPhase = internalPhase_;
     bool extTriggerInUse = false;
 
+    constexpr float kTwoPi = 6.28318530717958647692f;
+    constexpr float kInvSqrt2 = 0.7071067811865475244f;
+    auto updateLr4Coeffs = [this, kTwoPi, kInvSqrt2](float cutoffHz) noexcept
+    {
+        const float fc = std::clamp(cutoffHz, 40.0f, static_cast<float>(sampleRate_ * 0.42));
+        const float w0 = kTwoPi * fc / static_cast<float>(sampleRate_);
+        const float cosW = std::cos(w0);
+        const float sinW = std::sin(w0);
+        const float alpha = sinW * 0.5f / kInvSqrt2;
+        const float invA0 = 1.0f / (1.0f + alpha);
+
+        lrLpC_.b0 = ((1.0f - cosW) * 0.5f) * invA0;
+        lrLpC_.b1 = (1.0f - cosW) * invA0;
+        lrLpC_.b2 = lrLpC_.b0;
+        lrLpC_.a1 = (-2.0f * cosW) * invA0;
+        lrLpC_.a2 = (1.0f - alpha) * invA0;
+
+        lrHpC_.b0 = ((1.0f + cosW) * 0.5f) * invA0;
+        lrHpC_.b1 = (-(1.0f + cosW)) * invA0;
+        lrHpC_.b2 = lrHpC_.b0;
+        lrHpC_.a1 = lrLpC_.a1;
+        lrHpC_.a2 = lrLpC_.a2;
+    };
+    updateLr4Coeffs(bandFreqSmoother_.getCurrent());
+
     for (int i = 0; i < numSamples; ++i)
     {
+        // 0. Sample-accurate MIDI trigger check
+        if (midiTriggerSampleOffset >= 0 && i == midiTriggerSampleOffset)
+        {
+            samplesSinceLastMidi_ = 0;
+            meters_.fireTriggerFlash();
+            if (params.syncMode == SyncMode::MidiTrigger)
+            {
+                internalPhase_ = 0.0;
+                oneShotPhase_ = 0.0;
+                oneShotActive_ = true;
+            }
+        }
+        if (samplesSinceLastMidi_ < 100000000)
+            ++samplesSinceLastMidi_;
+
         // 1. External sidechain input detection (always run detector when SC connected so meter & listen work)
         float scFiltered = 0.0f;
         bool scTriggered = false;
@@ -160,12 +212,15 @@ void VolumeShaper::process(float* const* mainChannels,
         const float stereoShift = stereoOffsetSmoother_.getNext();
 
         double basePhase = 0.0;
-        if (params.syncMode == SyncMode::AudioTrigger)
+        const bool isTriggerMode = (params.syncMode == SyncMode::AudioTrigger || params.syncMode == SyncMode::MidiTrigger);
+        if (isTriggerMode)
         {
-            const bool scRecent = hasSidechainInput && (samplesSinceLastTrigger_ <= fallbackTimeoutSamples);
-            if (scRecent || !params.scFallback)
+            const bool recent = (params.syncMode == SyncMode::AudioTrigger)
+                ? (hasSidechainInput && (samplesSinceLastTrigger_ <= fallbackTimeoutSamples))
+                : (samplesSinceLastMidi_ <= fallbackTimeoutSamples);
+            if (recent || !params.scFallback)
             {
-                extTriggerInUse = scRecent;
+                extTriggerInUse = recent;
                 if (params.scOneShot)
                 {
                     if (oneShotActive_)
@@ -180,7 +235,7 @@ void VolumeShaper::process(float* const* mainChannels,
                     }
                     else
                     {
-                        basePhase = 1.0; // Hold cleanly at end point until next kick arrives
+                        basePhase = 1.0; // Hold cleanly at end point until next kick/MIDI hit arrives
                     }
                 }
                 else
@@ -216,7 +271,7 @@ void VolumeShaper::process(float* const* mainChannels,
             internalPhase_ = wrapPhase(internalPhase_ + phaseInc);
         }
 
-        const bool holdOneShotEnd = (params.syncMode == SyncMode::AudioTrigger
+        const bool holdOneShotEnd = (isTriggerMode
                                      && params.scOneShot
                                      && !oneShotActive_
                                      && (extTriggerInUse || !params.scFallback)
@@ -233,6 +288,10 @@ void VolumeShaper::process(float* const* mainChannels,
         const float depthVal   = depthSmoother_.getNext();
         const float outGain    = outputGainSmoother_.getNext();
         const float activeFrac = bypassWetSmoother_.getNext();
+        const float bandWet    = bandWetSmoother_.getNext();
+        const float cutoffHz   = bandFreqSmoother_.getNext();
+        if ((i & 15) == 0)
+            updateLr4Coeffs(cutoffHz);
 
         const float rawCurveA = curveEngine_.evaluate(0, phaseA);
         const float rawCurveB = (params.stereoMode == StereoMode::Linked)
@@ -254,7 +313,7 @@ void VolumeShaper::process(float* const* mainChannels,
         const float gainA = 1.0f - activeFrac + activeFrac * finalWetGainA;
         const float gainB = 1.0f - activeFrac + activeFrac * finalWetGainB;
 
-        // 4. Read, meter input, process mono / stereo / Mid-Side, output gain, soft clip
+        // 4. Read, meter input, process mono / stereo / Mid-Side with optional LR4 Split-Band
         const float inL = sanitizeSample(chL[i]);
         const float inR = isStereo ? sanitizeSample(chR[i]) : inL;
         meters_.updateInputPeak(std::abs(inL), isStereo ? std::abs(inR) : std::abs(inL));
@@ -267,22 +326,68 @@ void VolumeShaper::process(float* const* mainChannels,
             outL = scFiltered * outGain;
             outR = outL;
         }
-        else if (!isStereo)
-        {
-            outL = inL * gainA * outGain;
-            outR = outL;
-        }
-        else if (params.stereoMode == StereoMode::MidSide)
-        {
-            const float mid  = 0.5f * (inL + inR) * gainA;
-            const float side = 0.5f * (inL - inR) * gainB;
-            outL = (mid + side) * outGain;
-            outR = (mid - side) * outGain;
-        }
         else
         {
-            outL = inL * gainA * outGain;
-            outR = inR * gainB * outGain;
+            // Full-band gain shaping
+            float fullL = 0.0f, fullR = 0.0f;
+            if (!isStereo)
+            {
+                fullL = inL * gainA;
+                fullR = fullL;
+            }
+            else if (params.stereoMode == StereoMode::MidSide)
+            {
+                const float mid  = 0.5f * (inL + inR) * gainA;
+                const float side = 0.5f * (inL - inR) * gainB;
+                fullL = mid + side;
+                fullR = mid - side;
+            }
+            else
+            {
+                fullL = inL * gainA;
+                fullR = inR * gainB;
+            }
+
+            // Always run LR4 filter state so toggling BAND mid-playback is click-free
+            const float lowL  = sanitizeSample(tickBiquad(tickBiquad(inL, lrLpC_, lrLp1L_), lrLpC_, lrLp2L_));
+            const float highL = sanitizeSample(tickBiquad(tickBiquad(inL, lrHpC_, lrHp1L_), lrHpC_, lrHp2L_));
+            float lowR = lowL;
+            float highR = highL;
+            if (isStereo)
+            {
+                lowR  = sanitizeSample(tickBiquad(tickBiquad(inR, lrLpC_, lrLp1R_), lrLpC_, lrLp2R_));
+                highR = sanitizeSample(tickBiquad(tickBiquad(inR, lrHpC_, lrHp1R_), lrHpC_, lrHp2R_));
+            }
+
+            if (bandWet > 0.0005f)
+            {
+                float splitL = 0.0f, splitR = 0.0f;
+                if (!isStereo)
+                {
+                    splitL = lowL * gainA + highL;
+                    splitR = splitL;
+                }
+                else if (params.stereoMode == StereoMode::MidSide)
+                {
+                    const float midLow  = 0.5f * (lowL + lowR) * gainA;
+                    const float sideLow = 0.5f * (lowL - lowR) * gainB;
+                    splitL = (midLow + sideLow) + highL;
+                    splitR = (midLow - sideLow) + highR;
+                }
+                else
+                {
+                    splitL = lowL * gainA + highL;
+                    splitR = lowR * gainB + highR;
+                }
+
+                outL = (fullL + bandWet * (splitL - fullL)) * outGain;
+                outR = (fullR + bandWet * (splitR - fullR)) * outGain;
+            }
+            else
+            {
+                outL = fullL * outGain;
+                outR = fullR * outGain;
+            }
         }
 
         if (params.softClip)
@@ -302,10 +407,12 @@ void VolumeShaper::process(float* const* mainChannels,
         const float minG = std::min(gainA, isStereo ? gainB : gainA);
         meters_.updateMinGain(minG);
 
-        // Update phase-aligned waveform scope
-        const float dryAbs = isStereo ? std::max(std::abs(inL), std::abs(inR)) : std::abs(inL);
+        // Update phase-aligned waveform scope (display sidechain kick when in Audio Trigger w/ active SC, else dry audio)
+        const float scopeRef = (params.syncMode == SyncMode::AudioTrigger && hasSidechainInput)
+                                   ? std::abs(scFiltered)
+                                   : (isStereo ? std::max(std::abs(inL), std::abs(inR)) : std::abs(inL));
         const float wetAbs = isStereo ? std::max(std::abs(outL), std::abs(outR)) : std::abs(outL);
-        scope_.writeSample(basePhase, dryAbs, wetAbs, minG);
+        scope_.writeSample(basePhase, scopeRef, wetAbs, minG);
     }
 
     uiPhase_.store(lastDisplayPhase, std::memory_order_relaxed);

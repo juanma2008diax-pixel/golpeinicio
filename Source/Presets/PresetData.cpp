@@ -82,7 +82,7 @@ bool PresetData::fromVar(const juce::var& v, PresetData& out)
         out.outputGainDb  = std::clamp(readF(param::outputGain, 0.0f), -24.0f, 12.0f);
         out.timingOffset  = std::clamp(readF(param::timing, 0.0f), -0.5f, 0.5f);
         out.bpm           = std::clamp(readF(param::bpm, 128.0f), 20.0f, 300.0f);
-        out.syncMode      = std::clamp(readI(param::syncMode, 0), 0, 2);
+        out.syncMode      = std::clamp(readI(param::syncMode, 0), 0, 3);
         out.divisionIdx   = std::clamp(readI(param::division, static_cast<int>(BeatDivision::Div_1_4)),
                                        0, static_cast<int>(BeatDivision::Count) - 1);
         out.stereoMode    = std::clamp(readI(param::stereoMode, 0), 0, 2);
@@ -160,251 +160,277 @@ namespace
     {
         using M = SegmentMode;
         std::vector<PresetData> list;
-        list.reserve(22);
+        list.reserve(24);
 
-        // 1. Classic Sidechain
-        list.push_back(makePreset("Classic Sidechain", "EDM / House",
-            "Clean, punchy quarter-note house duck with balanced recovery",
-            1.0f, 0.92f, 1.5f, 10.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f,  0.30f, M::Smooth },
-                { 0.14f, 0.12f,  0.22f, M::Smooth },
-                { 0.44f, 0.86f,  0.12f, M::Smooth },
-                { 0.72f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+        // =========================================================================
+        // BANCO 1 (Slots 1-16): 16 curvas clásicas fieles estilo Kickstart 2 (2x8)
+        // Interpolaciones C1 suaves (Smooth / S-curve / exponenciales) sin clics.
+        // =========================================================================
+
+        // 1. Nice & Tight (Default iconico: bajada rapida suave y recuperacion continua en S)
+        list.push_back(makePreset("Nice & Tight", "Classic 4x4",
+            "Corte limpio, rapida subida en S y cola plana para pegada moderna",
+            1.0f, 1.00f, 1.2f, 8.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.14f, -0.25f, M::Smooth },
+                { 0.09f, 0.00f,  0.00f, M::Smooth },
+                { 0.44f, 1.00f,  0.00f, M::Smooth },
+                { 0.94f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.14f,  0.00f, M::Smooth }
             }));
 
-        // 2. Deep Pump
-        list.push_back(makePreset("Deep Pump", "EDM / House",
-            "Heavy trough leaving maximum headroom for a booming kick",
-            1.0f, 1.00f, 1.2f, 14.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f, -0.20f, M::Smooth },
-                { 0.30f, 0.03f, -0.35f, M::Smooth },
-                { 0.68f, 0.78f,  0.15f, M::Smooth },
-                { 0.90f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+        // 2. Classic 4x4 (Bombeo estandar de house)
+        list.push_back(makePreset("Classic 4x4", "Classic 4x4",
+            "Bombeo estandar cuatro-por-cuatro con recuperacion equilibrada",
+            1.0f, 0.96f, 1.5f, 10.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.02f,  0.00f, M::Smooth },
+                { 0.08f, 0.00f, -0.05f, M::Smooth },
+                { 0.58f, 1.00f,  0.00f, M::Smooth },
+                { 0.94f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.02f,  0.00f, M::Smooth }
             }));
 
-        // 3. Gentle Duck
-        list.push_back(makePreset("Gentle Duck", "Subtle / Mix",
-            "Transparent -6 dB kiss to glue kick and bass together",
-            0.70f, 0.55f, 4.0f, 20.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.32f,  0.18f, M::Smooth },
-                { 0.16f, 0.52f,  0.15f, M::Smooth },
-                { 0.46f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+        // 3. Free & Basic (Ducking natural y redondo)
+        list.push_back(makePreset("Free & Basic", "Classic 4x4",
+            "Curva musical abierta ideal para bajos, acordes y synths house",
+            1.0f, 0.92f, 2.0f, 12.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.08f, -0.10f, M::Smooth },
+                { 0.12f, 0.00f,  0.08f, M::Smooth },
+                { 0.48f, 0.98f,  0.05f, M::Smooth },
+                { 0.92f, 1.00f, -0.10f, M::Smooth },
+                { 1.00f, 0.08f,  0.00f, M::Smooth }
             }));
 
-        // 4. Hard Pump
-        list.push_back(makePreset("Hard Pump", "EDM / House",
-            "Aggressive festival drop pump with sharp cliff edge",
-            1.0f, 1.00f, 0.5f, 6.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f,  0.00f, M::Hold },
-                { 0.28f, 0.00f, -0.55f, M::Linear },
-                { 0.58f, 0.96f,  0.30f, M::Smooth },
-                { 0.94f, 1.00f, -0.30f, M::Linear },
-                { 1.00f, 0.00f,  0.00f, M::Linear }
-            }));
-
-        // 5. Trap Bounce
-        list.push_back(makePreset("Trap Bounce", "Urban / Bass",
-            "Syncopated eighth-note groove for 808s and dark melodies",
-            0.90f, 0.85f, 1.8f, 12.0f, BeatDivision::Div_1_2, {
-                { 0.00f, 0.05f, -0.25f, M::Smooth },
-                { 0.18f, 0.95f,  0.00f, M::Smooth },
-                { 0.35f, 0.98f,  0.00f, M::Linear },
-                { 0.38f, 0.12f,  0.22f, M::Smooth },
-                { 0.55f, 1.00f,  0.00f, M::Smooth },
-                { 0.75f, 0.40f,  0.15f, M::Smooth },
-                { 0.92f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
-            }));
-
-        // 6. Reggaeton Bounce
-        list.push_back(makePreset("Reggaeton Bounce", "Urban / Bass",
-            "Dembow-aligned pocket duck accentuating the snare bounce",
-            0.92f, 0.88f, 1.5f, 11.0f, BeatDivision::Div_1_2, {
-                { 0.00f, 0.00f,  0.28f, M::Smooth },
-                { 0.16f, 0.88f,  0.15f, M::Smooth },
-                { 0.34f, 1.00f, -0.20f, M::Linear },
-                { 0.375f, 0.25f, 0.25f, M::Smooth },
-                { 0.50f, 0.05f,  0.28f, M::Smooth },
-                { 0.68f, 0.96f,  0.00f, M::Smooth },
-                { 0.86f, 0.45f,  0.20f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
-            }));
-
-        // 7. Hyperpop Pump
-        list.push_back(makePreset("Hyperpop Pump", "Experimental",
-            "Ultra-fast elastic eighth-note swell for bright supersaws",
-            1.0f, 1.00f, 0.4f, 4.0f, BeatDivision::Div_1_8, {
-                { 0.00f, 0.00f, -0.65f, M::Linear },
-                { 0.42f, 0.18f,  0.65f, M::Smooth },
-                { 0.72f, 1.00f,  0.10f, M::Smooth },
-                { 0.92f, 0.92f, -0.60f, M::Linear },
-                { 1.00f, 0.00f,  0.00f, M::Linear }
-            }));
-
-        // 8. EDM Sidechain
-        list.push_back(makePreset("EDM Sidechain", "EDM / House",
-            "Tight modern progressive house groove with clean transient room",
-            1.0f, 0.96f, 1.0f, 8.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f, -0.10f, M::Hold },
-                { 0.12f, 0.00f, -0.30f, M::Smooth },
-                { 0.35f, 0.60f,  0.25f, M::Smooth },
-                { 0.60f, 1.00f,  0.00f, M::Smooth },
-                { 0.96f, 1.00f,  0.00f, M::Linear },
-                { 1.00f, 0.08f,  0.00f, M::Linear }
-            }));
-
-        // 9. Vocal Duck
-        list.push_back(makePreset("Vocal Duck", "Subtle / Mix",
-            "Gentle fast-recovering dip designed to seat leads smoothly",
-            0.60f, 0.48f, 3.5f, 24.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.45f,  0.25f, M::Smooth },
-                { 0.14f, 0.72f,  0.20f, M::Smooth },
-                { 0.38f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
-            }));
-
-        // 10. Smooth Pads
-        list.push_back(makePreset("Smooth Pads", "Subtle / Mix",
-            "Silky sinusoidal breathing motion for ambient pads and strings",
-            0.85f, 0.72f, 8.0f, 35.0f, BeatDivision::Div_1_2, {
-                { 0.00f, 0.20f,  0.05f, M::Smooth },
-                { 0.50f, 1.00f,  0.05f, M::Smooth },
-                { 1.00f, 0.20f,  0.00f, M::Smooth }
-            }));
-
-        // 11. Fast Release
-        list.push_back(makePreset("Fast Release", "EDM / House",
-            "Short micro-dip preserving groove energy on stabs and plucks",
-            1.0f, 0.95f, 0.8f, 4.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f,  0.55f, M::Smooth },
-                { 0.12f, 0.78f,  0.30f, M::Smooth },
-                { 0.26f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
-            }));
-
-        // 12. Long Release
-        list.push_back(makePreset("Long Release", "EDM / House",
-            "Sweeping slow inhale rising right up to the end of the bar",
-            1.0f, 0.95f, 2.0f, 28.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f, -0.35f, M::Smooth },
-                { 0.22f, 0.08f, -0.30f, M::Smooth },
-                { 0.65f, 0.52f,  0.08f, M::Smooth },
-                { 0.96f, 1.00f,  0.00f, M::Linear },
-                { 1.00f, 0.10f,  0.00f, M::Linear }
-            }));
-
-        // 13. Half-Time Pump
-        list.push_back(makePreset("Half-Time Pump", "Rhythmic",
-            "Wide 1/2-note pulse for dubstep, downtempo, and cinematic drops",
-            1.0f, 0.94f, 2.5f, 22.0f, BeatDivision::Div_1_2, {
-                { 0.00f, 0.00f, -0.15f, M::Smooth },
-                { 0.20f, 0.10f,  0.20f, M::Smooth },
-                { 0.55f, 0.95f,  0.05f, M::Smooth },
-                { 0.88f, 1.00f,  0.00f, M::Smooth },
+        // 4. Sub Bass (Espacio amplio y profundo para el sub/kick)
+        list.push_back(makePreset("Sub Bass", "Sub / Low End",
+            "Bajada profunda y sostenida para liberar todo el subgrave al kick",
+            1.0f, 1.00f, 1.0f, 10.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.24f, 0.00f, -0.30f, M::Smooth },
+                { 0.58f, 1.00f,  0.00f, M::Smooth },
+                { 0.95f, 1.00f, -0.20f, M::Smooth },
                 { 1.00f, 0.00f,  0.00f, M::Smooth }
             }));
 
-        // 14. Quarter Note Pump
-        list.push_back(makePreset("Quarter Note Pump", "EDM / House",
-            "Linear triangular pumping envelope on every beat",
-            1.0f, 1.00f, 1.0f, 7.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f,  0.00f, M::Linear },
-                { 0.50f, 1.00f,  0.00f, M::Linear },
-                { 0.96f, 1.00f,  0.00f, M::Linear },
-                { 1.00f, 0.00f,  0.00f, M::Linear }
+        // 5. Sharp Drop (Ataque inmediato y recuperacion tardia)
+        list.push_back(makePreset("Sharp Drop", "Classic 4x4",
+            "Caida inmediata y sostenida con entrada pronunciada en el offbeat",
+            1.0f, 1.00f, 0.8f, 7.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.42f, 0.00f, -0.45f, M::Smooth },
+                { 0.66f, 1.00f,  0.00f, M::Smooth },
+                { 0.96f, 1.00f, -0.25f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
             }));
 
-        // 15. Ghost Kick
-        list.push_back(makePreset("Ghost Kick", "Rhythmic",
-            "Full duck with an added subtle ghost dip on the upbeat",
-            1.0f, 0.90f, 1.2f, 9.0f, BeatDivision::Div_1_2, {
-                { 0.00f, 0.00f,  0.25f, M::Smooth },
-                { 0.20f, 0.88f,  0.05f, M::Smooth },
-                { 0.42f, 1.00f,  0.00f, M::Linear },
-                { 0.50f, 0.28f,  0.30f, M::Smooth },
-                { 0.66f, 0.95f,  0.00f, M::Smooth },
-                { 0.85f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 0.15f,  0.00f, M::Linear }
+        // 6. Deep Pump (Exponencial profunda continua)
+        list.push_back(makePreset("Deep Pump", "Classic 4x4",
+            "Curva exponencial profunda con subida sedosa hacia el final del beat",
+            1.0f, 1.00f, 1.2f, 14.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f, -0.10f, M::Smooth },
+                { 0.28f, 0.02f, -0.46f, M::Smooth },
+                { 0.90f, 1.00f, -0.12f, M::Smooth },
+                { 0.95f, 0.98f, -0.20f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
             }));
 
-        // 16. Sub Bass Control
-        list.push_back(makePreset("Sub Bass Control", "Subtle / Mix",
-            "Precision transient carve keeping sub energy rock solid",
-            1.0f, 1.00f, 0.6f, 5.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 0.00f,  0.00f, M::Hold },
-                { 0.10f, 0.00f,  0.40f, M::Smooth },
-                { 0.24f, 0.98f,  0.00f, M::Smooth },
-                { 0.97f, 1.00f,  0.00f, M::Linear },
-                { 1.00f, 0.00f,  0.00f, M::Linear }
-            }));
-
-        // 17. Rhythmic Gate
-        list.push_back(makePreset("Rhythmic Gate", "Rhythmic",
-            "Classic 1/16 trance-gate chop pattern with crisp holds",
-            1.0f, 1.00f, 0.5f, 3.0f, BeatDivision::Div_1_1, {
-                { 0.000f, 1.00f, 0.00f, M::Hold },
-                { 0.062f, 0.00f, 0.00f, M::Hold },
-                { 0.125f, 1.00f, 0.00f, M::Hold },
-                { 0.188f, 0.00f, 0.00f, M::Hold },
-                { 0.250f, 0.85f, 0.00f, M::Hold },
-                { 0.375f, 0.00f, 0.00f, M::Hold },
-                { 0.438f, 1.00f, 0.00f, M::Hold },
-                { 0.500f, 0.00f, 0.00f, M::Hold },
-                { 0.562f, 1.00f, 0.00f, M::Hold },
-                { 0.625f, 0.00f, 0.00f, M::Hold },
-                { 0.688f, 1.00f, 0.00f, M::Hold },
-                { 0.750f, 1.00f, 0.00f, M::Hold },
-                { 0.875f, 0.00f, 0.00f, M::Hold },
-                { 0.938f, 1.00f, 0.00f, M::Hold },
-                { 1.000f, 1.00f, 0.00f, M::Hold }
-            }));
-
-        // 18. Creative Movement
-        list.push_back(makePreset("Creative Movement", "Experimental",
-            "Multi-peak undulating shimmer adding organic bounce to chords",
-            0.88f, 0.82f, 2.0f, 14.0f, BeatDivision::Div_1_1, {
-                { 0.00f, 0.20f,  0.30f, M::Smooth },
-                { 0.18f, 0.95f, -0.25f, M::Smooth },
-                { 0.33f, 0.35f,  0.35f, M::Smooth },
-                { 0.52f, 1.00f, -0.30f, M::Smooth },
-                { 0.68f, 0.10f,  0.20f, M::Smooth },
-                { 0.82f, 0.82f,  0.10f, M::Smooth },
-                { 0.92f, 0.48f,  0.25f, M::Smooth },
-                { 1.00f, 0.20f,  0.00f, M::Smooth }
-            }));
-
-        // 19. Reverse Pump
-        list.push_back(makePreset("Reverse Pump", "Experimental",
-            "Swelling reverse-cymbal drop ending abruptly on the beat",
-            1.0f, 0.98f, 0.8f, 10.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 1.00f,  0.30f, M::Smooth },
-                { 0.32f, 0.82f,  0.20f, M::Smooth },
-                { 0.68f, 0.18f, -0.40f, M::Smooth },
-                { 0.94f, 0.00f,  0.00f, M::Linear },
-                { 1.00f, 1.00f,  0.00f, M::Linear }
-            }));
-
-        // 20. Custom Curve
-        list.push_back(makePreset("Custom Curve", "Utility",
-            "Clean flat unity starting canvas ready for custom drawing",
-            1.0f, 1.00f, 2.0f, 12.0f, BeatDivision::Div_1_4, {
-                { 0.00f, 1.00f,  0.00f, M::Smooth },
+        // 7. Gentle Duck (Sutil para mezcla)
+        list.push_back(makePreset("Gentle Duck", "Subtle / Mix",
+            "Atenuacion transparente para pegar kick y bajo sin bombeo agresivo",
+            0.78f, 0.60f, 3.5f, 18.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.34f,  0.05f, M::Smooth },
+                { 0.14f, 0.32f,  0.14f, M::Smooth },
                 { 0.50f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+                { 0.93f, 1.00f,  0.00f, M::Smooth },
+                { 1.00f, 0.34f,  0.00f, M::Smooth }
             }));
 
-        // 21. Stereo Ping-Pong (Dual L/R with 50% phase offset!)
-        list.push_back(makePreset("Stereo Ping-Pong", "Experimental",
-            "Alternating L/R rhythmic bounce using Dual L/R phase offset",
-            0.95f, 0.92f, 1.5f, 10.0f, BeatDivision::Div_1_2,
+        // 8. Punch (S-curve musical continua con pegada)
+        list.push_back(makePreset("Punch", "Classic 4x4",
+            "Curva en S con pegada elastica perfecta para EDM, house y pop",
+            1.0f, 0.98f, 1.0f, 9.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.05f, -0.20f, M::Smooth },
+                { 0.16f, 0.00f, -0.05f, M::Smooth },
+                { 0.60f, 1.00f,  0.00f, M::Smooth },
+                { 0.94f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.05f,  0.00f, M::Smooth }
+            }));
+
+        // 9. Tight (Micro-duck ultra rapido)
+        list.push_back(makePreset("Tight", "Sub / Low End",
+            "Hueco corto y preciso que deja respirar el transitorio del kick",
+            1.0f, 1.00f, 0.8f, 5.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.07f, 0.00f,  0.28f, M::Smooth },
+                { 0.24f, 1.00f,  0.00f, M::Smooth },
+                { 0.95f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 10. Pumping (Festival / Big Room continuo)
+        list.push_back(makePreset("Pumping", "Classic 4x4",
+            "Bombeo en S profundo y energico para leads, supersaws y pads",
+            1.0f, 1.00f, 1.0f, 10.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.28f, 0.00f, -0.15f, M::Smooth },
+                { 0.78f, 1.00f,  0.00f, M::Smooth },
+                { 0.95f, 1.00f, -0.20f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 11. Steep (Cola limpia y entrada empinada)
+        list.push_back(makePreset("Steep", "Classic 4x4",
+            "Corte extendido tipo puerta suave con subida empinada musical",
+            1.0f, 1.00f, 0.7f, 6.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.50f, 0.00f, -0.58f, M::Smooth },
+                { 0.64f, 0.98f,  0.12f, M::Smooth },
+                { 0.96f, 1.00f, -0.20f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 12. Long Duck (Ducking prolongado 1/2)
+        list.push_back(makePreset("Long Duck", "Groove & Long",
+            "Ducking prolongado de medio tiempo para atmosferas y drops lentos",
+            1.0f, 0.96f, 2.2f, 22.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.00f,  0.00f, M::Smooth },
+                { 0.18f, 0.04f, -0.40f, M::Smooth },
+                { 0.66f, 0.62f,  0.22f, M::Smooth },
+                { 0.92f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 13. Half-Time Pump (Medio tiempo amplio)
+        list.push_back(makePreset("Half-Time Pump", "Groove & Long",
+            "Pulso amplio 1/2 para dubstep, future bass y breaks modernos",
+            1.0f, 0.95f, 2.0f, 18.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.02f, -0.10f, M::Smooth },
+                { 0.22f, 0.08f,  0.18f, M::Smooth },
+                { 0.58f, 0.96f,  0.08f, M::Smooth },
+                { 0.90f, 1.00f, -0.14f, M::Smooth },
+                { 1.00f, 0.02f,  0.00f, M::Smooth }
+            }));
+
+        // 14. Reverse (Ramp Up / Crescendo)
+        list.push_back(makePreset("Reverse", "Groove & Long",
+            "Crescendo tipo reverse cymbal que corta suave justo antes del beat",
+            1.0f, 0.98f, 1.0f, 9.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.06f, -0.55f, M::Smooth },
+                { 0.55f, 0.26f, -0.25f, M::Smooth },
+                { 0.88f, 1.00f,  0.00f, M::Smooth },
+                { 0.95f, 0.94f, -0.25f, M::Smooth },
+                { 1.00f, 0.06f,  0.00f, M::Smooth }
+            }));
+
+        // 15. Double Pump (2-step / sincopa)
+        list.push_back(makePreset("Double Pump", "Urban & Groove",
+            "Doble bombeo sincopado estilo 2-step, UK garage y trap melodico",
+            1.0f, 0.92f, 1.2f, 8.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.04f,  0.22f, M::Smooth },
+                { 0.20f, 0.98f,  0.00f, M::Smooth },
+                { 0.34f, 0.94f, -0.18f, M::Smooth },
+                { 0.44f, 0.08f,  0.25f, M::Smooth },
+                { 0.66f, 0.98f,  0.00f, M::Smooth },
+                { 0.92f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.04f,  0.00f, M::Smooth }
+            }));
+
+        // 16. Reggaeton Bounce (Dembow urbano)
+        list.push_back(makePreset("Reggaeton Bounce", "Urban & Groove",
+            "Patron dembow alineado al snare urbano para acordes, pads y bajos",
+            0.94f, 0.90f, 1.4f, 10.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.02f,  0.25f, M::Smooth },
+                { 0.16f, 0.92f,  0.08f, M::Smooth },
+                { 0.32f, 1.00f, -0.18f, M::Smooth },
+                { 0.375f, 0.18f, 0.28f, M::Smooth },
+                { 0.50f, 0.04f,  0.24f, M::Smooth },
+                { 0.68f, 0.98f,  0.00f, M::Smooth },
+                { 0.84f, 0.42f,  0.22f, M::Smooth },
+                { 0.95f, 0.96f, -0.12f, M::Smooth },
+                { 1.00f, 0.02f,  0.00f, M::Smooth }
+            }));
+
+        // =========================================================================
+        // BANCO 2 (Slots 17-24): Extra urbano, mezcla, estéreo y utilidades
+        // =========================================================================
+
+        // 17. Trap Bounce
+        list.push_back(makePreset("Trap Bounce", "Urban & Groove",
+            "Movimiento sincopado de corcheas para 808s y melodias oscuras",
+            0.90f, 0.86f, 1.6f, 11.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.05f, -0.20f, M::Smooth },
+                { 0.18f, 0.96f,  0.00f, M::Smooth },
+                { 0.34f, 0.98f,  0.00f, M::Smooth },
+                { 0.40f, 0.12f,  0.24f, M::Smooth },
+                { 0.58f, 1.00f,  0.00f, M::Smooth },
+                { 0.76f, 0.36f,  0.18f, M::Smooth },
+                { 0.92f, 1.00f, -0.12f, M::Smooth },
+                { 1.00f, 0.05f,  0.00f, M::Smooth }
+            }));
+
+        // 18. Vocal Duck
+        list.push_back(makePreset("Vocal Duck", "Subtle / Mix",
+            "Dip suave y rapido para sentar voces y leads sin perder presencia",
+            0.62f, 0.50f, 3.0f, 20.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.48f,  0.22f, M::Smooth },
+                { 0.14f, 0.70f,  0.18f, M::Smooth },
+                { 0.40f, 1.00f,  0.00f, M::Smooth },
+                { 0.93f, 1.00f,  0.00f, M::Smooth },
+                { 1.00f, 0.48f,  0.00f, M::Smooth }
+            }));
+
+        // 19. Smooth Pads
+        list.push_back(makePreset("Smooth Pads", "Subtle / Mix",
+            "Respiracion sinusoidal sedosa para pads, cuerdas y ambientes",
+            0.85f, 0.75f, 6.0f, 28.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.18f,  0.05f, M::Smooth },
+                { 0.50f, 1.00f,  0.05f, M::Smooth },
+                { 1.00f, 0.18f,  0.00f, M::Smooth }
+            }));
+
+        // 20. Fast Release
+        list.push_back(makePreset("Fast Release", "Classic 4x4",
+            "Duck muy breve que conserva toda la energia en plucks y stabs",
+            1.0f, 0.96f, 0.8f, 4.5f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.00f,  0.50f, M::Smooth },
+                { 0.12f, 0.82f,  0.26f, M::Smooth },
+                { 0.28f, 1.00f,  0.00f, M::Smooth },
+                { 0.95f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 21. Long Release
+        list.push_back(makePreset("Long Release", "Groove & Long",
+            "Inhalacion lenta y progresiva que llega al pico justo al final",
+            1.0f, 0.96f, 2.0f, 26.0f, BeatDivision::Div_1_4, {
+                { 0.00f, 0.02f, -0.32f, M::Smooth },
+                { 0.22f, 0.08f, -0.28f, M::Smooth },
+                { 0.66f, 0.56f,  0.12f, M::Smooth },
+                { 0.94f, 1.00f, -0.18f, M::Smooth },
+                { 1.00f, 0.02f,  0.00f, M::Smooth }
+            }));
+
+        // 22. Ghost Kick
+        list.push_back(makePreset("Ghost Kick", "Urban & Groove",
+            "Bombeo principal con golpe fantasma suave en el contratiempo",
+            1.0f, 0.92f, 1.2f, 9.0f, BeatDivision::Div_1_2, {
+                { 0.00f, 0.00f,  0.25f, M::Smooth },
+                { 0.22f, 0.92f,  0.05f, M::Smooth },
+                { 0.42f, 1.00f,  0.00f, M::Smooth },
+                { 0.50f, 0.26f,  0.30f, M::Smooth },
+                { 0.68f, 0.98f,  0.00f, M::Smooth },
+                { 0.92f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
+            }));
+
+        // 23. Stereo Ping-Pong (Dual L/R)
+        list.push_back(makePreset("Stereo Ping-Pong", "Stereo & FX",
+            "Alternancia ritmica L/R con desfase de fase del 50%",
+            0.95f, 0.92f, 1.4f, 10.0f, BeatDivision::Div_1_2,
             {
                 { 0.00f, 0.05f,  0.25f, M::Smooth },
                 { 0.24f, 1.00f,  0.00f, M::Smooth },
                 { 0.50f, 0.05f,  0.00f, M::Smooth },
-                { 0.78f, 0.20f,  0.00f, M::Smooth },
+                { 0.78f, 0.22f,  0.00f, M::Smooth },
                 { 1.00f, 0.05f,  0.00f, M::Smooth }
             },
             StereoMode::DualLR, 0.50f,
@@ -412,25 +438,26 @@ namespace
                 { 0.00f, 0.05f,  0.25f, M::Smooth },
                 { 0.24f, 1.00f,  0.00f, M::Smooth },
                 { 0.50f, 0.05f,  0.00f, M::Smooth },
-                { 0.78f, 0.20f,  0.00f, M::Smooth },
+                { 0.78f, 0.22f,  0.00f, M::Smooth },
                 { 1.00f, 0.05f,  0.00f, M::Smooth }
             }));
 
-        // 22. Mid Focus Duck (Mid/Side mode)
-        list.push_back(makePreset("Mid Focus Duck", "Subtle / Mix",
-            "Carves center Mid heavily while keeping stereo Sides lush and wide",
-            1.0f, 0.95f, 1.2f, 10.0f, BeatDivision::Div_1_4,
+        // 24. Mid Focus Duck (Mid/Side)
+        list.push_back(makePreset("Mid Focus Duck", "Stereo & FX",
+            "Esculpe el centro (Mid) manteniendo los lados (Side) abiertos",
+            1.0f, 0.96f, 1.2f, 10.0f, BeatDivision::Div_1_4,
             {
                 { 0.00f, 0.00f,  0.28f, M::Smooth },
-                { 0.20f, 0.20f,  0.20f, M::Smooth },
-                { 0.55f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+                { 0.20f, 0.18f,  0.20f, M::Smooth },
+                { 0.56f, 1.00f,  0.00f, M::Smooth },
+                { 0.94f, 1.00f, -0.15f, M::Smooth },
+                { 1.00f, 0.00f,  0.00f, M::Smooth }
             },
             StereoMode::MidSide, 0.0f,
             {
-                { 0.00f, 0.72f,  0.20f, M::Smooth },
+                { 0.00f, 0.74f,  0.18f, M::Smooth },
                 { 0.30f, 1.00f,  0.00f, M::Smooth },
-                { 1.00f, 1.00f,  0.00f, M::Smooth }
+                { 1.00f, 0.74f,  0.00f, M::Smooth }
             }));
 
         return list;

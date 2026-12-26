@@ -1,16 +1,16 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "EDM Sidechain",
-  "category": "EDM / House",
+  "name": "Pumping",
+  "category": "Classic 4x4",
   "author": "AetherDSP",
-  "description": "Tight modern progressive house groove with clean transient room",
+  "description": "Bombeo en S profundo y energico para leads, supersaws y pads",
   "isFactory": true,
   "parameters": {
     "mix": 1.0,
-    "depth": 0.959999978542328,
+    "depth": 1.0,
     "attack": 1.0,
-    "release": 8.0,
+    "release": 10.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
@@ -31,76 +31,64 @@
     {
       "x": 0.0,
       "y": 0.0,
-      "tension": -0.100000001490116,
-      "mode": 2
+      "tension": 0.0,
+      "mode": 0
     },
     {
-      "x": 0.119999997317791,
+      "x": 0.280000001192093,
       "y": 0.0,
-      "tension": -0.300000011920929,
+      "tension": -0.150000005960464,
       "mode": 0
     },
     {
-      "x": 0.349999994039536,
-      "y": 0.600000023841858,
-      "tension": 0.25,
-      "mode": 0
-    },
-    {
-      "x": 0.600000023841858,
+      "x": 0.779999971389771,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
-      "x": 0.959999978542328,
+      "x": 0.949999988079071,
       "y": 1.0,
-      "tension": 0.0,
-      "mode": 1
+      "tension": -0.200000002980232,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 0.079999998211861,
+      "y": 0.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ],
   "curveB": [
     {
       "x": 0.0,
       "y": 0.0,
-      "tension": -0.100000001490116,
-      "mode": 2
+      "tension": 0.0,
+      "mode": 0
     },
     {
-      "x": 0.119999997317791,
+      "x": 0.280000001192093,
       "y": 0.0,
-      "tension": -0.300000011920929,
+      "tension": -0.150000005960464,
       "mode": 0
     },
     {
-      "x": 0.349999994039536,
-      "y": 0.600000023841858,
-      "tension": 0.25,
-      "mode": 0
-    },
-    {
-      "x": 0.600000023841858,
+      "x": 0.779999971389771,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
-      "x": 0.959999978542328,
+      "x": 0.949999988079071,
       "y": 1.0,
-      "tension": 0.0,
-      "mode": 1
+      "tension": -0.200000002980232,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 0.079999998211861,
+      "y": 0.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ]
 }

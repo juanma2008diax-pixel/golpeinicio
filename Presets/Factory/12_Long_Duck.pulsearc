@@ -1,21 +1,21 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "Hard Pump",
-  "category": "EDM / House",
+  "name": "Long Duck",
+  "category": "Groove & Long",
   "author": "AetherDSP",
-  "description": "Aggressive festival drop pump with sharp cliff edge",
+  "description": "Ducking prolongado de medio tiempo para atmosferas y drops lentos",
   "isFactory": true,
   "parameters": {
     "mix": 1.0,
-    "depth": 1.0,
-    "attack": 0.5,
-    "release": 6.0,
+    "depth": 0.959999978542328,
+    "attack": 2.200000047683716,
+    "release": 22.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
     "syncMode": 0,
-    "division": 3,
+    "division": 1,
     "stereoMode": 0,
     "stereoOffset": 0.0,
     "scThreshold": -18.0,
@@ -32,31 +32,31 @@
       "x": 0.0,
       "y": 0.0,
       "tension": 0.0,
-      "mode": 2
-    },
-    {
-      "x": 0.280000001192093,
-      "y": 0.0,
-      "tension": -0.550000011920929,
-      "mode": 1
-    },
-    {
-      "x": 0.579999983310699,
-      "y": 0.959999978542328,
-      "tension": 0.300000011920929,
       "mode": 0
     },
     {
-      "x": 0.939999997615814,
+      "x": 0.180000007152557,
+      "y": 0.03999999910593,
+      "tension": -0.400000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.660000026226044,
+      "y": 0.620000004768372,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
       "y": 1.0,
-      "tension": -0.300000011920929,
-      "mode": 1
+      "tension": -0.150000005960464,
+      "mode": 0
     },
     {
       "x": 1.0,
       "y": 0.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ],
   "curveB": [
@@ -64,31 +64,31 @@
       "x": 0.0,
       "y": 0.0,
       "tension": 0.0,
-      "mode": 2
-    },
-    {
-      "x": 0.280000001192093,
-      "y": 0.0,
-      "tension": -0.550000011920929,
-      "mode": 1
-    },
-    {
-      "x": 0.579999983310699,
-      "y": 0.959999978542328,
-      "tension": 0.300000011920929,
       "mode": 0
     },
     {
-      "x": 0.939999997615814,
+      "x": 0.180000007152557,
+      "y": 0.03999999910593,
+      "tension": -0.400000005960464,
+      "mode": 0
+    },
+    {
+      "x": 0.660000026226044,
+      "y": 0.620000004768372,
+      "tension": 0.219999998807907,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
       "y": 1.0,
-      "tension": -0.300000011920929,
-      "mode": 1
+      "tension": -0.150000005960464,
+      "mode": 0
     },
     {
       "x": 1.0,
       "y": 0.0,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ]
 }

@@ -37,6 +37,8 @@ PulseArcAudioProcessor::PulseArcAudioProcessor()
     pRetrigger_     = apvts_.getRawParameterValue(param::retrigger);
     pBypass_        = apvts_.getRawParameterValue(param::bypass);
     pSoftClip_      = apvts_.getRawParameterValue(param::softClip);
+    pBandEnabled_   = apvts_.getRawParameterValue(param::bandEnabled);
+    pBandFreq_      = apvts_.getRawParameterValue(param::bandFreq);
 
     apvts_.addParameterListener(param::presetIndex, this);
 
@@ -117,7 +119,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout PulseArcAudioProcessor::crea
 
     params.push_back(std::make_unique<juce::AudioParameterChoice>(
         juce::ParameterID { param::syncMode, 1 }, "Sync Mode",
-        juce::StringArray { "Host Sync", "Free Run", "Audio Trigger" }, 0));
+        juce::StringArray { "Host Sync", "Free Run", "Audio Trigger", "MIDI Trigger" }, 0));
 
     juce::StringArray divNames;
     for (const auto& d : kDivisions)
@@ -191,6 +193,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout PulseArcAudioProcessor::crea
     params.push_back(std::make_unique<juce::AudioParameterBool>(
         juce::ParameterID { param::softClip, 1 }, "Soft Clip", false));
 
+    params.push_back(std::make_unique<juce::AudioParameterBool>(
+        juce::ParameterID { param::bandEnabled, 1 }, "Band Split Enable", false));
+
+    juce::NormalisableRange<float> bandRange(40.0f, 1000.0f, 1.0f);
+    bandRange.setSkewForCentre(190.0f);
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID { param::bandFreq, 1 }, "Band Split Freq",
+        bandRange, 190.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(
+            [](float v, int) { return juce::String(juce::roundToInt(v)) + " Hz"; })));
+
     return { params.begin(), params.end() };
 }
 
@@ -257,6 +270,8 @@ dsp::ShaperParams PulseArcAudioProcessor::readCurrentParams() const noexcept
     sp.scOneShot    = pScOneShot_ ? (pScOneShot_->load(std::memory_order_relaxed) > 0.5f) : true;
     sp.bypass       = pBypass_ ? (pBypass_->load(std::memory_order_relaxed) > 0.5f) : false;
     sp.softClip     = pSoftClip_ ? (pSoftClip_->load(std::memory_order_relaxed) > 0.5f) : false;
+    sp.bandEnabled  = pBandEnabled_ ? (pBandEnabled_->load(std::memory_order_relaxed) > 0.5f) : false;
+    sp.bandFreqHz   = pBandFreq_ ? pBandFreq_->load(std::memory_order_relaxed) : 190.0f;
 
     sp.sidechain.thresholdDb = pScThreshold_ ? pScThreshold_->load(std::memory_order_relaxed) : -18.0f;
     sp.sidechain.sensitivity = pScSensitivity_ ? pScSensitivity_->load(std::memory_order_relaxed) : 0.55f;
@@ -266,7 +281,7 @@ dsp::ShaperParams PulseArcAudioProcessor::readCurrentParams() const noexcept
     return sp;
 }
 
-void PulseArcAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& /*midiMessages*/)
+void PulseArcAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -304,6 +319,17 @@ void PulseArcAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce
             numScCh = std::min(2, scBuf.getNumChannels());
             for (int ch = 0; ch < numScCh; ++ch)
                 scPtrs[ch] = scBuf.getReadPointer(ch);
+        }
+    }
+
+    // Sample-accurate MIDI Note-On trigger detection (zero allocation)
+    int midiTriggerOffset = -1;
+    for (const auto metadata : midiMessages)
+    {
+        if (metadata.getMessage().isNoteOn())
+        {
+            midiTriggerOffset = std::clamp(metadata.samplePosition, 0, numSamples - 1);
+            break;
         }
     }
 
@@ -346,7 +372,8 @@ void PulseArcAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce
                     numScCh,
                     numSamples,
                     params,
-                    transport);
+                    transport,
+                    midiTriggerOffset);
 }
 
 void PulseArcAudioProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& /*midiMessages*/)

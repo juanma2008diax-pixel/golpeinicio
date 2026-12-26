@@ -1,16 +1,16 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "Reverse Pump",
-  "category": "Experimental",
+  "name": "Punch",
+  "category": "Classic 4x4",
   "author": "AetherDSP",
-  "description": "Swelling reverse-cymbal drop ending abruptly on the beat",
+  "description": "Curva en S con pegada elastica perfecta para EDM, house y pop",
   "isFactory": true,
   "parameters": {
     "mix": 1.0,
     "depth": 0.980000019073486,
-    "attack": 0.800000011920929,
-    "release": 10.0,
+    "attack": 1.0,
+    "release": 9.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
@@ -30,65 +30,65 @@
   "curveA": [
     {
       "x": 0.0,
+      "y": 0.050000000745058,
+      "tension": -0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 0.159999996423721,
+      "y": 0.0,
+      "tension": -0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.600000023841858,
       "y": 1.0,
-      "tension": 0.300000011920929,
-      "mode": 0
-    },
-    {
-      "x": 0.319999992847443,
-      "y": 0.819999992847443,
-      "tension": 0.200000002980232,
-      "mode": 0
-    },
-    {
-      "x": 0.680000007152557,
-      "y": 0.180000007152557,
-      "tension": -0.400000005960464,
+      "tension": 0.0,
       "mode": 0
     },
     {
       "x": 0.939999997615814,
-      "y": 0.0,
-      "tension": 0.0,
-      "mode": 1
+      "y": 1.0,
+      "tension": -0.150000005960464,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.050000000745058,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ],
   "curveB": [
     {
       "x": 0.0,
+      "y": 0.050000000745058,
+      "tension": -0.200000002980232,
+      "mode": 0
+    },
+    {
+      "x": 0.159999996423721,
+      "y": 0.0,
+      "tension": -0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.600000023841858,
       "y": 1.0,
-      "tension": 0.300000011920929,
-      "mode": 0
-    },
-    {
-      "x": 0.319999992847443,
-      "y": 0.819999992847443,
-      "tension": 0.200000002980232,
-      "mode": 0
-    },
-    {
-      "x": 0.680000007152557,
-      "y": 0.180000007152557,
-      "tension": -0.400000005960464,
+      "tension": 0.0,
       "mode": 0
     },
     {
       "x": 0.939999997615814,
-      "y": 0.0,
-      "tension": 0.0,
-      "mode": 1
+      "y": 1.0,
+      "tension": -0.150000005960464,
+      "mode": 0
     },
     {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.050000000745058,
       "tension": 0.0,
-      "mode": 1
+      "mode": 0
     }
   ]
 }

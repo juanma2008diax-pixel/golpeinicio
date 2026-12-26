@@ -1,23 +1,23 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "Deep Pump",
-  "category": "EDM / House",
+  "name": "Stereo Ping-Pong",
+  "category": "Stereo & FX",
   "author": "AetherDSP",
-  "description": "Heavy trough leaving maximum headroom for a booming kick",
+  "description": "Alternancia ritmica L/R con desfase de fase del 50%",
   "isFactory": true,
   "parameters": {
-    "mix": 1.0,
-    "depth": 1.0,
-    "attack": 1.200000047683716,
-    "release": 14.0,
+    "mix": 0.949999988079071,
+    "depth": 0.920000016689301,
+    "attack": 1.399999976158142,
+    "release": 10.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
     "syncMode": 0,
-    "division": 3,
-    "stereoMode": 0,
-    "stereoOffset": 0.0,
+    "division": 1,
+    "stereoMode": 1,
+    "stereoOffset": 0.5,
     "scThreshold": -18.0,
     "scSensitivity": 0.550000011920929,
     "scHold": 50.0,
@@ -30,31 +30,31 @@
   "curveA": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": -0.200000002980232,
+      "y": 0.050000000745058,
+      "tension": 0.25,
       "mode": 0
     },
     {
-      "x": 0.300000011920929,
-      "y": 0.029999999329448,
-      "tension": -0.349999994039536,
-      "mode": 0
-    },
-    {
-      "x": 0.680000007152557,
-      "y": 0.779999971389771,
-      "tension": 0.150000005960464,
-      "mode": 0
-    },
-    {
-      "x": 0.899999976158142,
+      "x": 0.239999994635582,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
+      "x": 0.5,
+      "y": 0.050000000745058,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.779999971389771,
+      "y": 0.219999998807907,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.050000000745058,
       "tension": 0.0,
       "mode": 0
     }
@@ -62,31 +62,31 @@
   "curveB": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": -0.200000002980232,
+      "y": 0.050000000745058,
+      "tension": 0.25,
       "mode": 0
     },
     {
-      "x": 0.300000011920929,
-      "y": 0.029999999329448,
-      "tension": -0.349999994039536,
-      "mode": 0
-    },
-    {
-      "x": 0.680000007152557,
-      "y": 0.779999971389771,
-      "tension": 0.150000005960464,
-      "mode": 0
-    },
-    {
-      "x": 0.899999976158142,
+      "x": 0.239999994635582,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
+      "x": 0.5,
+      "y": 0.050000000745058,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
+      "x": 0.779999971389771,
+      "y": 0.219999998807907,
+      "tension": 0.0,
+      "mode": 0
+    },
+    {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.050000000745058,
       "tension": 0.0,
       "mode": 0
     }

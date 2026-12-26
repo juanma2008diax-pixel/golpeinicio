@@ -1,0 +1,94 @@
+{
+  "format": "PulseArcPreset",
+  "version": 1,
+  "name": "Free & Basic",
+  "category": "Classic 4x4",
+  "author": "AetherDSP",
+  "description": "Curva musical abierta ideal para bajos, acordes y synths house",
+  "isFactory": true,
+  "parameters": {
+    "mix": 1.0,
+    "depth": 0.920000016689301,
+    "attack": 2.0,
+    "release": 12.0,
+    "outputGain": 0.0,
+    "timing": 0.0,
+    "bpm": 128.0,
+    "syncMode": 0,
+    "division": 3,
+    "stereoMode": 0,
+    "stereoOffset": 0.0,
+    "scThreshold": -18.0,
+    "scSensitivity": 0.550000011920929,
+    "scHold": 50.0,
+    "scRelease": 120.0,
+    "scFilter": 1,
+    "scFallback": true,
+    "scOneShot": true,
+    "loopLink": false
+  },
+  "curveA": [
+    {
+      "x": 0.0,
+      "y": 0.079999998211861,
+      "tension": -0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 0.119999997317791,
+      "y": 0.0,
+      "tension": 0.079999998211861,
+      "mode": 0
+    },
+    {
+      "x": 0.479999989271164,
+      "y": 0.980000019073486,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 1.0,
+      "tension": -0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.079999998211861,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ],
+  "curveB": [
+    {
+      "x": 0.0,
+      "y": 0.079999998211861,
+      "tension": -0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 0.119999997317791,
+      "y": 0.0,
+      "tension": 0.079999998211861,
+      "mode": 0
+    },
+    {
+      "x": 0.479999989271164,
+      "y": 0.980000019073486,
+      "tension": 0.050000000745058,
+      "mode": 0
+    },
+    {
+      "x": 0.920000016689301,
+      "y": 1.0,
+      "tension": -0.100000001490116,
+      "mode": 0
+    },
+    {
+      "x": 1.0,
+      "y": 0.079999998211861,
+      "tension": 0.0,
+      "mode": 0
+    }
+  ]
+}

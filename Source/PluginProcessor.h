@@ -47,7 +47,7 @@ public:
 
     //==============================================================================
     const juce::String getName() const override { return "PulseArc"; }
-    bool acceptsMidi() const override { return false; }
+    bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
@@ -163,6 +163,8 @@ private:
     std::atomic<float>* pRetrigger_     = nullptr;
     std::atomic<float>* pBypass_        = nullptr;
     std::atomic<float>* pSoftClip_      = nullptr;
+    std::atomic<float>* pBandEnabled_   = nullptr;
+    std::atomic<float>* pBandFreq_      = nullptr;
 
     int lastSeenPresetParam_ = 0;
 

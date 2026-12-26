@@ -33,13 +33,16 @@ namespace param
     inline constexpr const char* retrigger     = "retrigger";
     inline constexpr const char* bypass        = "bypass";
     inline constexpr const char* softClip      = "softClip";
+    inline constexpr const char* bandEnabled   = "bandEnabled";
+    inline constexpr const char* bandFreq      = "bandFreq";
 } // namespace param
 
 enum class SyncMode : int
 {
     HostSync     = 0,
     FreeRun      = 1,
-    AudioTrigger = 2
+    AudioTrigger = 2,
+    MidiTrigger  = 3
 };
 
 enum class StereoMode : int
@@ -99,6 +102,6 @@ inline double divisionToBeats(int index) noexcept
     return kDivisions[static_cast<std::size_t>(clamped)].beats;
 }
 
-inline constexpr int kNumFactoryPresets = 22;
+inline constexpr int kNumFactoryPresets = 24;
 
 } // namespace pulsearc

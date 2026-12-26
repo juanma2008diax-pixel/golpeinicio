@@ -1,16 +1,16 @@
 {
   "format": "PulseArcPreset",
   "version": 1,
-  "name": "Fast Release",
-  "category": "EDM / House",
+  "name": "Reverse",
+  "category": "Groove & Long",
   "author": "AetherDSP",
-  "description": "Short micro-dip preserving groove energy on stabs and plucks",
+  "description": "Crescendo tipo reverse cymbal que corta suave justo antes del beat",
   "isFactory": true,
   "parameters": {
     "mix": 1.0,
-    "depth": 0.949999988079071,
-    "attack": 0.800000011920929,
-    "release": 4.0,
+    "depth": 0.980000019073486,
+    "attack": 1.0,
+    "release": 9.0,
     "outputGain": 0.0,
     "timing": 0.0,
     "bpm": 128.0,
@@ -30,25 +30,31 @@
   "curveA": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": 0.550000011920929,
+      "y": 0.059999998658895,
+      "tension": -0.550000011920929,
       "mode": 0
     },
     {
-      "x": 0.119999997317791,
-      "y": 0.779999971389771,
-      "tension": 0.300000011920929,
+      "x": 0.550000011920929,
+      "y": 0.259999990463257,
+      "tension": -0.25,
       "mode": 0
     },
     {
-      "x": 0.259999990463257,
+      "x": 0.879999995231628,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
+      "x": 0.949999988079071,
+      "y": 0.939999997615814,
+      "tension": -0.25,
+      "mode": 0
+    },
+    {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.059999998658895,
       "tension": 0.0,
       "mode": 0
     }
@@ -56,25 +62,31 @@
   "curveB": [
     {
       "x": 0.0,
-      "y": 0.0,
-      "tension": 0.550000011920929,
+      "y": 0.059999998658895,
+      "tension": -0.550000011920929,
       "mode": 0
     },
     {
-      "x": 0.119999997317791,
-      "y": 0.779999971389771,
-      "tension": 0.300000011920929,
+      "x": 0.550000011920929,
+      "y": 0.259999990463257,
+      "tension": -0.25,
       "mode": 0
     },
     {
-      "x": 0.259999990463257,
+      "x": 0.879999995231628,
       "y": 1.0,
       "tension": 0.0,
       "mode": 0
     },
     {
+      "x": 0.949999988079071,
+      "y": 0.939999997615814,
+      "tension": -0.25,
+      "mode": 0
+    },
+    {
       "x": 1.0,
-      "y": 1.0,
+      "y": 0.059999998658895,
       "tension": 0.0,
       "mode": 0
     }

@@ -34,94 +34,63 @@ public:
 private:
     using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
-    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
 
     void timerCallback() override;
     void syncCurvesToEditor();
-    void updateModeButtonStates();
-    void updatePresetHeader();
+    void updateTopBarActiveStates();
     void applyUiScale(float scale);
-    void configureSlider(juce::Slider& s, juce::Colour accent, bool bipolar = false);
+    void setDivisionFromButton(BeatDivision div);
+    void setSyncModeFromButton(SyncMode mode);
+    void shiftActiveCurve(float delta);
 
     PulseArcAudioProcessor& processor_;
     ui::CustomLookAndFeel lnf_;
 
-    // Top bar
-    juce::TextButton prevPresetBtn_ { "<" };
-    juce::TextButton presetNameBtn_ { "Classic Sidechain" };
-    juce::TextButton nextPresetBtn_ { ">" };
-    juce::TextButton savePresetBtn_ { "SAVE" };
-    juce::TextButton undoBtn_       { "UNDO" };
-    juce::TextButton redoBtn_       { "REDO" };
-    juce::TextButton bypassBtn_     { "BYPASS" };
-    juce::TextButton settingsBtn_   { "SETTINGS" };
+    // Left minimalist panel controls
+    juce::Slider mixSlider_;
+    juce::TextButton bandBtn_ { "BAND" };
+    juce::Slider bandFreqSlider_;
 
-    // Curve toolbar
-    juce::TextButton chanABtn_     { "L / M" };
-    juce::TextButton chanBBtn_     { "R / S" };
-    juce::TextButton drawBtn_      { "DRAW" };
-    juce::TextButton snapXBtn_     { "SNAP X" };
-    juce::TextButton snapYBtn_     { "SNAP Y" };
-    juce::TextButton loopLinkBtn_  { "LOOP" };
-    juce::ComboBox   gridCombo_;
-    juce::TextButton segSmoothBtn_ { "SMOOTH" };
-    juce::TextButton segLinearBtn_ { "LINEAR" };
-    juce::TextButton segHoldBtn_   { "HOLD" };
-    juce::TextButton flipBtn_      { "FLIP" };
-    juce::TextButton mirrorBtn_    { "MIRROR" };
-    juce::TextButton copyLRBtn_    { "COPY A>B" };
-    juce::TextButton resetFlatBtn_ { "FLAT" };
+    // Right top single-row bar: quick durations | trigger modes | retrigger | menu
+    juce::TextButton div18Btn_   { "1/8" };
+    juce::TextButton div14Btn_   { "1/4" };
+    juce::TextButton div12Btn_   { "1/2" };
+    juce::TextButton div11Btn_   { "1/1" };
 
-    // Main center canvas
+    juce::TextButton syncBtn_    { "SYNC" };
+    juce::TextButton midiBtn_    { "MIDI" };
+    juce::TextButton audioBtn_   { "AUDIO" };
+
+    juce::TextButton retriggerBtn_ {}; // custom-drawn circular arrow icon
+    juce::TextButton menuBtn_      {}; // custom-drawn hamburger icon
+
+    // Center curve visualizer
     ui::CurveEditor curveEditor_;
 
-    // Side panel
-    ui::SidePresetList sidePresetList_;
-    ui::SidechainMeterBar scMeter_;
-    juce::ComboBox syncModeCombo_;
-    juce::Slider scThreshSlider_, scSensSlider_, scHoldSlider_, scReleaseSlider_;
-    juce::ComboBox scFilterCombo_;
-    juce::ToggleButton scFallbackToggle_ { "Fallback" };
-    juce::ToggleButton scOneShotToggle_  { "1-Shot" };
-    juce::ToggleButton scListenToggle_   { "SC Listen" };
-    juce::ComboBox stereoModeCombo_;
-    juce::Slider stereoOffsetSlider_;
+    // Bottom preset curve bank navigation & 2x8 thumbnail grid
+    juce::TextButton bankPrevBtn_   { "<<" };
+    juce::TextButton shiftLeftBtn_  { "<" };
+    juce::TextButton presetLinkBtn_ {}; // centered AetherDSP mark + active preset name
+    juce::TextButton shiftRightBtn_ { ">" };
+    juce::TextButton bankNextBtn_   { ">>" };
+    ui::CurveThumbnailGrid curveGrid_;
 
-    // Bottom bar
-    juce::Slider bpmSlider_;
-    juce::ComboBox divisionCombo_;
-    juce::TextButton retriggerBtn_ { "RETRIG" };
-    ui::StudioKnob timingKnob_  { "Timing", ui::Theme::purpleBright, false };
-    ui::StudioKnob mixKnob_     { "Mix", ui::Theme::cyan, true };
-    ui::StudioKnob depthKnob_   { "Depth", ui::Theme::cyan, true };
-    ui::StudioKnob attackKnob_  { "Attack", ui::Theme::purpleBright, true };
-    ui::StudioKnob releaseKnob_ { "Release", ui::Theme::purpleBright, true };
-    ui::StudioKnob outputKnob_  { "Output", ui::Theme::emerald, true };
-    ui::MeterComponent meters_;
-
-    // Overlays
+    // Overlays (non-modal)
     ui::PresetBrowserOverlay presetBrowser_;
     ui::SettingsPanel settingsPanel_;
 
-    // Cached card rectangles for painting crisp headers/backgrounds
+    // Cached layout areas
+    juce::Rectangle<int> leftPanelBounds_;
     juce::Rectangle<int> topBarBounds_;
-    juce::Rectangle<int> toolbarBounds_;
-    juce::Rectangle<int> sidePresetsCard_;
-    juce::Rectangle<int> sideTriggerCard_;
-    juce::Rectangle<int> sideStereoCard_;
-    juce::Rectangle<int> bottomBarBounds_;
-    juce::Rectangle<int> syncCardBounds_;
+    juce::Rectangle<int> navBarBounds_;
+    juce::Rectangle<int> bandLabelBounds_;
 
     // Attachments
-    std::unique_ptr<SliderAtt> mixAtt_, depthAtt_, attackAtt_, releaseAtt_, outputAtt_, timingAtt_, bpmAtt_;
-    std::unique_ptr<SliderAtt> scThreshAtt_, scSensAtt_, scHoldAtt_, scRelAtt_, stereoOffsetAtt_;
-    std::unique_ptr<ComboAtt>  syncModeAtt_, divisionAtt_, scFilterAtt_, stereoModeAtt_;
-    std::unique_ptr<ButtonAtt> scFallbackAtt_, scOneShotAtt_, scListenAtt_, loopLinkAtt_, bypassAtt_;
+    std::unique_ptr<SliderAtt> mixAtt_;
+    std::unique_ptr<SliderAtt> bandFreqAtt_;
+    std::unique_ptr<ButtonAtt> bandEnabledAtt_;
 
     uint64_t lastUiRev_ = 0;
-    double lastDisplayBpm_ = 128.0;
-    bool   lastHostLocked_ = false;
-    bool   lastExtActive_  = false;
     std::array<float, dsp::PhaseScopeBuffer::kNumBins> scopeDry_ {};
     std::array<float, dsp::PhaseScopeBuffer::kNumBins> scopeWet_ {};
     std::array<float, dsp::PhaseScopeBuffer::kNumBins> scopeGain_ {};
